@@ -106,8 +106,10 @@ public final class SheathAllowlist {
     private static final Set<String> DEFAULT_SHEATH_ITEMS = defaultSheathItems();
 
     private static Set<String> defaultSheathItems() {
-        Set<String> items = new java.util.HashSet<>(Set.of("wom:evil_tachi", "wom:hollow_longsword", "wom:satsujin"));
+        Set<String> items = new java.util.HashSet<>(Set.of("wom:evil_tachi", "wom:hollow_longsword", "wom:satsujin",
+                "cdmoveset:katana", "cdmoveset:phantom_katana", "cdmoveset:great_tachi"));
         for (String tier : new String[]{"wooden", "stone", "iron", "golden", "diamond", "netherite"}) {
+            // (the longswords get a sheath of their own, see the mixin's renderLongswordSheathFollowing)
             for (String type : new String[]{"sword", "longsword", "greatsword", "spear", "tachi", "dagger"}) {
                 items.add("cdmoveset:s_" + tier + "_" + type);
             }

@@ -194,6 +194,10 @@ dependencies {
     // runtimeOnly: this mod never references its classes at compile time, and it is not bundled into our jar.
     runtimeOnly fg.deobf("blank:WeaponsOfMiracles:2.0.15-mc1.20.1-forge")
 
+    // EpicFight-Resurrection (cdmoveset), DEV-ONLY, to test the optional support for its weapons in runClient.
+    // runtimeOnly: this mod never references its classes, and it is not bundled into our jar.
+    runtimeOnly fg.deobf("blank:EpicFight-Resurrection-forge1.20.1:0.20.12.2")
+
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
 }

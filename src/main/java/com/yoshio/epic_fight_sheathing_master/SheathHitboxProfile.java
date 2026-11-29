@@ -222,6 +222,19 @@ public class SheathHitboxProfile {
         // pole leans: z = 0.0133 - 0.0699 * y (0.14 at the lower end, -0.09 at the top). Cubes (half 0.1) 0.25 apart from
         // y -1.8: 14 boxes (count set in game) to y 1.45, z following the lean (step z -0.0175).
         REGISTRY.put("wom.staff", new SheathHitboxProfile(0.1f, 0.1f, 0.1f, 0f, -1.8f, 0.139f, 0f, 0.25f, -0.0175f, 14));
+        // EpicFight-Resurrection (cdmoveset), computed from the OBJ models like nova (frame = model * display of the third person
+        // right hand). Untuned in game. Tune: /efsm hitbox cdmoveset.katana_sheath ...
+        // katana's sheath (renderResurrectionBlade; the frame is then turned half a turn about z and lifted onto the blade): it
+        // hangs along y from its mouth at 0.38 down to -1.13, axis at x 0.012, z 0, thin (x +-0.03, z +-0.05).
+        // Cubes (half 0.05 x 0.1 x 0.07) 0.2 apart from y -1.0: 7 boxes to y 0.2 (+0.1).
+        REGISTRY.put("cdmoveset.katana_sheath", new SheathHitboxProfile(0.05f, 0.1f, 0.07f, 0.012f, -1.0f, 0f, 0f, 0.2f, 0f, 7));
+        // phantom katana's sheath: from the mouth at 0.40 down to -1.32, axis at x 0.02, z 0.03 at the mouth to 0.18 at the tip
+        // (it curves). Cubes (half 0.05 x 0.12 x 0.12) 0.2 apart from y -1.2: 8 boxes to y 0.2 (+0.12).
+        REGISTRY.put("cdmoveset.phantom_katana_sheath", new SheathHitboxProfile(0.05f, 0.12f, 0.12f, 0.02f, -1.2f, 0.1f, 0f, 0.2f, 0f, 8));
+        // yamato (one model, the sword in its sheath, tip down): from the tip at -1.48 up to the hilt end at 0.90, axis at
+        // x 0.02, z 0.05 (0.16 at the tip), the guard 0.28 wide around y 0.1..0.3. Cubes (half 0.07 x 0.12 x 0.1) 0.2 apart from
+        // y -1.4: 12 boxes to y 0.8 (+0.12).
+        REGISTRY.put("cdmoveset.yamato", new SheathHitboxProfile(0.07f, 0.12f, 0.1f, 0.02f, -1.4f, 0.1f, 0f, 0.2f, 0f, 12));
         // satsujin's own scabbard (tag "wom.satsujin_sheath", see PatchedItemInHandLayerMixin#renderSatsujin), computed from its OBJ
         // model like nova, in the scabbard's own frame (model * display; the frame is then turned half a turn about z and lifted
         // onto the blade): it hangs along y from the mouth at 0.08 down to the tip at -1.70, axis at x -0.025, z 0.02..0.07,

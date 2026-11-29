@@ -194,6 +194,12 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             java.util.Map.entry("wom:satsujin", CapabilityItem.WeaponCategories.UCHIGATANA),
             java.util.Map.entry("wom:agony", CapabilityItem.WeaponCategories.SPEAR),
             java.util.Map.entry("wom:blackstar", CapabilityItem.WeaponCategories.SPEAR),
+            // EpicFight-Resurrection's 3D katanas: own categories (KATANA, PHANTOM_KATANA, YAMATO), carried like a katana.
+            java.util.Map.entry("cdmoveset:katana", CapabilityItem.WeaponCategories.UCHIGATANA),
+            java.util.Map.entry("cdmoveset:phantom_katana", CapabilityItem.WeaponCategories.UCHIGATANA),
+            java.util.Map.entry("cdmoveset:yamato", CapabilityItem.WeaponCategories.UCHIGATANA),
+            // The great tachi (category GREAT_TACHI): a flat model with the very display of Epic Fight's tachi, so it is a tachi.
+            java.util.Map.entry("cdmoveset:great_tachi", CapabilityItem.WeaponCategories.TACHI),
             java.util.Map.entry("wom:iron_greataxe", CapabilityItem.WeaponCategories.GREATSWORD),
             java.util.Map.entry("wom:golden_greataxe", CapabilityItem.WeaponCategories.GREATSWORD),
             java.util.Map.entry("wom:diamond_greataxe", CapabilityItem.WeaponCategories.GREATSWORD),
@@ -212,6 +218,27 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             }
         }
         return EpicFightCapabilities.getItemStackCapability(stack).getWeaponCategory();
+    }
+
+    private static boolean isResurrectionGreatsword(ItemStack stack) {
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        return id != null && "cdmoveset".equals(id.getNamespace())
+                && id.getPath().startsWith("s_") && id.getPath().endsWith("_greatsword");
+    }
+
+    // The collision boxes of the greatsword were laid out for Epic Fight's greatsword model (display transform of
+    // epicfight:item/greatsword, third person right hand: rotation 0,-90,55, translation 0,7.5,-2), but EpicFight-Resurrection's
+    // greatsword model has a display of its own (cdmoveset:item/greatsword: rotation 0,-90,40, translation 0,10,2; same scale),
+    // so its body is drawn a little off the boxes. Applied after the boxes and before the draw (only the model moves): the turn
+    // and shift that take the display of the Resurrection model to the one of Epic Fight's, C = T(te) R T(-ts) with
+    // R = Re * Rs^-1 (scale cancels), i.e. translate(te - R ts), then turn by R.
+    private static void applyResurrectionGreatswordModelFix(PoseStack postStack) {
+        org.joml.Quaternionf re = new org.joml.Quaternionf().rotationXYZ(0.0f, (float) Math.toRadians(-90.0), (float) Math.toRadians(55.0));
+        org.joml.Quaternionf rs = new org.joml.Quaternionf().rotationXYZ(0.0f, (float) Math.toRadians(-90.0), (float) Math.toRadians(40.0));
+        org.joml.Quaternionf r = re.mul(rs.invert(new org.joml.Quaternionf()), new org.joml.Quaternionf());
+        org.joml.Vector3f ts = new org.joml.Vector3f(0.0f, 10.0f / 16.0f, 2.0f / 16.0f).rotate(r);
+        postStack.translate(0.0f - ts.x, 7.5f / 16.0f - ts.y, -2.0f / 16.0f - ts.z);
+        postStack.mulPose(r);
     }
 
     // "s_iron_longsword" -> LONGSWORD, ...; null for anything else. The longer type names are tested first ("_sword" ends all of them).
@@ -691,6 +718,9 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
         // detached-sheath category.
         renderHeldDetachedSheath(entitypatch, player, postStack, buffer, packedLight,
                 poses, humanoidArmature, itemRenderer);
+        // The sheath of the great tachi held (or stowed) in the off hand.
+        renderOffhandDetachedSheath(entitypatch, player, postStack, buffer, packedLight,
+                poses, humanoidArmature, itemRenderer);
 
         // Katana dual-wield sheath compensation — not currently reachable
         // (Epic Fight doesn't support katana dual-wielding yet), added
@@ -912,6 +942,12 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
                                 renderSwordBody(useWaist ? "longsword_offhand" : "longsword_offhand_back",
                                         offhandStack, baseMatrix, postStack, buffer, packedLight, itemRenderer);
                             }
+                        } else if (isOffhandMirrorTachi(offhandStack) && offCat == CapabilityItem.WeaponCategories.TACHI
+                                && SheathAllowlist.isSheathAllowed(offhandStack)) {
+                            // EpicFight-Resurrection's great tachi: stowed in the opposite mode of the setting (see
+                            // isOffhandMirrorTachi); its sheath is drawn by renderOffhandDetachedSheath.
+                            renderOffhandTachiBody(entitypatch, offhandStack, postStack, buffer, packedLight, poses,
+                                    humanoidArmature, itemRenderer);
                         } else {
                             RenderItemBase offRenderer =
                                     ClientEngine.getInstance().renderEngine.getItemRenderer(offhandStack);
@@ -1133,6 +1169,8 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
                 postStack.mulPose(Axis.YP.rotationDegrees(rotY));
                 postStack.mulPose(Axis.ZP.rotationDegrees(rotZ));
 
+                applyCommonNudge(postStack, stack);
+                applyBodyModelNudge(postStack, stack);
                 itemRenderer.renderStatic(stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                         packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
 
@@ -1205,6 +1243,8 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
                 postStack.mulPose(Axis.YP.rotationDegrees(rotY));
                 postStack.mulPose(Axis.ZP.rotationDegrees(rotZ));
 
+                applyCommonNudge(postStack, stack);
+                applyBodyModelNudge(postStack, stack);
                 itemRenderer.renderStatic(stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                         packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
 
@@ -1225,6 +1265,7 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
                 OpenMatrix4f matrixMain = new OpenMatrix4f(
                         renderer.getCorrectionMatrix(entitypatch, InteractionHand.MAIN_HAND, poses));
                 entitypatch.setParentJointOfHand(InteractionHand.MAIN_HAND, savedMainJoint);
+                matrixMain = withCommonBoneNudge(matrixMain, poses[humanoidArmature.chest.getId()], stack);
 
                 net.minecraft.client.renderer.entity.ItemRenderer itemRenderer =
                         Minecraft.getInstance().getItemRenderer();
@@ -1241,10 +1282,18 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
                     }
                 }
                 applyItemBackNudge(postStack, stack);
+                applyBodyModelNudge(postStack, stack);
                 itemRenderer.renderStatic(stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                         packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
                 postStack.popPose();
             }
+        } else if (isResurrectionBlade(stack)
+                && entitypatch.getArmature() instanceof HumanoidArmature resurrectionArmature
+                && isChestAlreadyOccupied(entitypatch, resurrectionArmature)
+                && entitypatch.getOriginal() instanceof Player resurrectionPlayer) {
+            // EpicFight-Resurrection's katana / phantom katana / yamato held while climbing: where they are when idle.
+            renderResurrectionBlade(entitypatch, resurrectionPlayer, stack, postStack, buffer, packedLight, poses,
+                    resurrectionArmature, Minecraft.getInstance().getItemRenderer());
         } else if (isSatsujin(stack)
                 && entitypatch.getArmature() instanceof HumanoidArmature satsujinArmature
                 && isChestAlreadyOccupied(entitypatch, satsujinArmature)
@@ -1628,7 +1677,16 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             return;
         }
 
-        if (weaponCategoryOf(stack)
+        if (isOffhandMirrorTachi(stack)
+                && weaponCategoryOf(stack) == CapabilityItem.WeaponCategories.TACHI
+                && SheathAllowlist.isSheathAllowed(stack)
+                && entitypatch.getArmature() instanceof HumanoidArmature greatTachiArmature
+                && isChestAlreadyOccupied(entitypatch, greatTachiArmature)) {
+            // Dual-wielding great tachis while climbing: the second one is stowed in the opposite mode of the setting, like
+            // the main-hand one stowed in the setting's mode (its sheath is drawn by renderOffhandDetachedSheath).
+            renderOffhandTachiBody(entitypatch, stack, postStack, buffer, packedLight, poses, greatTachiArmature,
+                    Minecraft.getInstance().getItemRenderer());
+        } else if (weaponCategoryOf(stack)
                 == CapabilityItem.WeaponCategories.DAGGER
                 && entitypatch.getArmature() instanceof HumanoidArmature humanoidArmature
                 && isChestAlreadyOccupied(entitypatch, humanoidArmature)
@@ -1968,6 +2026,7 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
         if (collisionTag != null) {
             SheathCollisionSystem.checkAndPlaySound(collisionEntity, collisionTag, postStack);
         }
+        if (drawStack == stack && isResurrectionGreatsword(stack)) applyResurrectionGreatswordModelFix(postStack);
         itemRenderer.renderStatic(drawStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                 packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
         postStack.popPose();
@@ -1979,9 +2038,9 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
      * the off-hand copies (category key contains "offhand") first try the same key + "_off".
      */
     private static void applyItemModeNudge(PoseStack postStack, ItemStack stack, String categoryKey) {
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (id == null) return;
-        String base = id.getNamespace() + "." + id.getPath() + (categoryKey.endsWith("_back") ? "_back" : "_waist");
+        String itemKey = itemNudgeKey(stack);
+        if (itemKey == null) return;
+        String base = itemKey + (categoryKey.endsWith("_back") ? "_back" : "_waist");
         TuneableOffset off = null;
         if (categoryKey.contains("offhand")) off = TuneableOffset.REGISTRY.get(base + "_off");
         if (off == null) off = TuneableOffset.REGISTRY.get(base);
@@ -2117,7 +2176,7 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
     // Exact same technique as renderSwordSheathFollowing, see that method's
     // comment.
     private static void renderLongswordSheathFollowing(
-            Entity entity, OpenMatrix4f baseMatrix, String bodyOffsetKey,
+            Entity entity, ItemStack longsword, OpenMatrix4f baseMatrix, String bodyOffsetKey,
             PoseStack postStack, MultiBufferSource buffer, int packedLight,
             net.minecraft.client.renderer.entity.ItemRenderer itemRenderer) {
         OpenMatrix4f local = buildOffsetMatrix(bodyOffsetKey);
@@ -2129,7 +2188,12 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
         postStack.pushPose();
         MathUtils.mulStack(postStack, matrix);
         SheathCollisionSystem.checkAndPlaySound(entity, "longsword", postStack);
-        ItemStack sheathStack = new ItemStack(Epic_fight_sheathing_master.LONGSWORD_SHEATH.get());
+        // EpicFight-Resurrection's longswords (cdmoveset:s_<tier>_longsword) have a sheath of their own, at the same place.
+        ResourceLocation longswordId = ForgeRegistries.ITEMS.getKey(longsword.getItem());
+        boolean resurrectionLongsword = longswordId != null && "cdmoveset".equals(longswordId.getNamespace())
+                && longswordId.getPath().startsWith("s_") && longswordId.getPath().endsWith("_longsword");
+        ItemStack sheathStack = new ItemStack(resurrectionLongsword
+                ? Epic_fight_sheathing_master.S_LONGSWORD_SHEATH.get() : Epic_fight_sheathing_master.LONGSWORD_SHEATH.get());
         itemRenderer.renderStatic(sheathStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                 packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
         postStack.popPose();
@@ -2221,7 +2285,7 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             net.minecraft.client.renderer.entity.ItemRenderer itemRenderer) {
         Item own = ownSheathItem(longsword, useWaist);
         if (own == null) {
-            renderLongswordSheathFollowing(player, baseMatrix, bodyOffsetKey, postStack, buffer, packedLight, itemRenderer);
+            renderLongswordSheathFollowing(player, longsword, baseMatrix, bodyOffsetKey, postStack, buffer, packedLight, itemRenderer);
             return;
         }
         String tag = null;
@@ -2333,9 +2397,7 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
 
         // WAIST mode uses the carry-string sheath texture; BACK mode keeps the
         // plain one. Only the item differs — the position math below is unchanged.
-        ItemStack sheathStack = new ItemStack(useWaistMode
-                ? spec.waistSheathItem().get()
-                : spec.backSheathItem().get());
+        ItemStack sheathStack = new ItemStack(detachedSheathItem(bladeStack, spec, useWaistMode));
 
         if (useWaistMode) {
             OpenMatrix4f relativeOffset = ensureDetachedSheathOffsetCached(
@@ -2359,6 +2421,7 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             postStack.mulPose(Axis.XP.rotationDegrees(rotX));
             postStack.mulPose(Axis.YP.rotationDegrees(rotY));
             postStack.mulPose(Axis.ZP.rotationDegrees(rotZ));
+            applyCommonNudge(postStack, bladeStack);
 
             postStack.pushPose();
             MathUtils.mulStack(postStack, relativeOffset);
@@ -2381,6 +2444,7 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             OpenMatrix4f matrixOff = new OpenMatrix4f(
                     renderer.getCorrectionMatrix(entitypatch, InteractionHand.OFF_HAND, poses));
             entitypatch.setParentJointOfHand(InteractionHand.OFF_HAND, savedOffJoint);
+            matrixOff = withCommonBoneNudge(matrixOff, poses[humanoidArmature.chest.getId()], bladeStack);
 
             TuneableOffset sheathOff = TuneableOffset.REGISTRY.get(spec.sheathOffsetKey());
             float sTx   = sheathOff != null ? sheathOff.tx   : 0.0f;
@@ -2642,9 +2706,23 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
      * "<namespace>.<item id>_back" (e.g. "wom.agony_back", tunable with /efsm tune) and applies it if registered.
      */
     private static void applyItemBackNudge(PoseStack postStack, ItemStack stack) {
+        String base = itemNudgeKey(stack);
+        if (base == null) return;
+        applyOffset(postStack, TuneableOffset.REGISTRY.get(base + "_back"), false);
+    }
+
+    // The key prefix of the per-item nudges ("<prefix>_back", "_waist", "_back_off", "_waist_off"): "<namespace>.<item id>", except that
+    // the six tiers of EpicFight-Resurrection's vanilla-textured weapons share one key per type, e.g. every cdmoveset:s_<tier>_greatsword
+    // is "cdmoveset.s_greatsword" (they have one model, only the texture differs).
+    private static String itemNudgeKey(ItemStack stack) {
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (id == null) return;
-        applyOffset(postStack, TuneableOffset.REGISTRY.get(id.getNamespace() + "." + id.getPath() + "_back"), false);
+        if (id == null) return null;
+        if ("cdmoveset".equals(id.getNamespace()) && id.getPath().startsWith("s_")) {
+            String path = id.getPath();
+            int tierEnd = path.indexOf('_', 2);
+            if (tierEnd > 0 && tierEnd + 1 < path.length()) return "cdmoveset.s_" + path.substring(tierEnd + 1);
+        }
+        return id.getNamespace() + "." + id.getPath();
     }
 
     /** Applies a TuneableOffset; {@code mirror} = the left-hand copy of a right-hand value (x flipped, rotations about Y and Z flipped). */
@@ -3005,6 +3083,223 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
         postStack.popPose();
     }
 
+    private static boolean isResurrectionBlade(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        return id != null && "cdmoveset".equals(id.getNamespace())
+                && (id.getPath().equals("katana") || id.getPath().equals("phantom_katana") || id.getPath().equals("yamato"));
+    }
+
+    // EpicFight-Resurrection's 3D katana (cdmoveset:katana), phantom katana and yamato. Idle (and, since Epic Fight then moves
+    // the tool bone, held while climbing): waist (Torso bone, Epic Fight's "uchigatana" position + "cdmoveset.<id>_waist") or back
+    // (Epic Fight's Chest correction + "cdmoveset.<id>_back"), per the katana setting (Config.sheatheUchigatanaAtWaist); the
+    // yamato always at the waist.
+    //  - katana / phantom katana: the blade and the sheath of the mod ("cdmoveset:<id>_sheath"). That sheath model hangs
+    //    downward from its mouth (the blade it is held with in the other hand points the other way), so, as with Satsujin's, it
+    //    is turned half a turn about z and lifted so that the mouth sits at the guard; "cdmoveset.<id>_sheath" nudges it. The
+    //    collision boxes ("cdmoveset.<id>_sheath") follow the sheath.
+    //  - yamato: one model (the item's own "yamato_in_sheath" model, the item stack taken afresh so that the "unsheathed" tag of
+    //    a drawn one does not turn it into the empty sheath), with the collision boxes "cdmoveset.yamato".
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void renderResurrectionBlade(
+            LivingEntityPatch entitypatch, Player player, ItemStack blade, PoseStack postStack, MultiBufferSource buffer,
+            int packedLight, OpenMatrix4f[] poses, HumanoidArmature humanoidArmature,
+            net.minecraft.client.renderer.entity.ItemRenderer itemRenderer) {
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(blade.getItem());
+        if (id == null) return;
+        String path = id.getPath();
+        String key = "cdmoveset." + path;
+        // The yamato is carried at the waist whatever the setting: it is held sheathed (not drawn), a sword on the back would
+        // look odd.
+        boolean waist = path.equals("yamato") || Config.sheatheUchigatanaAtWaist;
+        // The yamato model, in the position every katana gets, has its tip toward the front: turned half a turn about the
+        // vertical (the armature space has y up) through its own place, it is toward the back, in both modes.
+        boolean turn = path.equals("yamato");
+
+        postStack.pushPose();
+        if (waist) {
+            TuneableOffset base = TuneableOffset.REGISTRY.get("uchigatana");
+            OpenMatrix4f torso = new OpenMatrix4f(poses[humanoidArmature.torso.getId()]);
+            if (base != null) torso.translate(base.tx, base.ty, base.tz);
+            if (turn) torso = turnAboutVertical(torso);
+            MathUtils.mulStack(postStack, torso);
+            if (base != null) {
+                postStack.mulPose(Axis.XP.rotationDegrees(base.rotX));
+                postStack.mulPose(Axis.YP.rotationDegrees(base.rotY));
+                postStack.mulPose(Axis.ZP.rotationDegrees(base.rotZ));
+            }
+            applyOffset(postStack, TuneableOffset.REGISTRY.get(key + "_waist"), false);
+        } else {
+            RenderItemBase renderer = ClientEngine.getInstance().renderEngine.getItemRenderer(blade);
+            if (renderer == null) {
+                postStack.popPose();
+                return;
+            }
+            OpenMatrix4f chest = resolveChestCorrectionViaMainHand(renderer, entitypatch, humanoidArmature, poses);
+            if (turn) chest = turnAboutVertical(chest);
+            MathUtils.mulStack(postStack, chest);
+            applyOffset(postStack, TuneableOffset.REGISTRY.get(key + "_back"), false);
+        }
+
+        if (path.equals("yamato")) {
+            SheathCollisionSystem.checkAndPlaySound(player, key, postStack);
+            itemRenderer.renderStatic(new ItemStack(blade.getItem()), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                    packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
+        } else {
+            itemRenderer.renderStatic(blade, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                    packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
+
+            Item sheathItem = SheathAllowlist.isSheathAllowed(blade)
+                    ? ForgeRegistries.ITEMS.getValue(ResourceLocation.tryParse("cdmoveset:" + path + "_sheath")) : null;
+            if (sheathItem != null && sheathItem != net.minecraft.world.item.Items.AIR) {
+                // The mouth of the sheath model is at y 0.378 (katana) / 0.400 (phantom katana); the guard of the blade is
+                // at about y 0.05 (katana) / 0.09 (phantom katana): after the half turn, lift by the difference.
+                float lift = path.equals("phantom_katana") ? 0.5f : 0.43f;
+                postStack.pushPose();
+                applyOffset(postStack, TuneableOffset.REGISTRY.get(key + "_sheath"), false);
+                postStack.translate(0.0f, lift, 0.0f);
+                postStack.mulPose(Axis.ZP.rotationDegrees(180.0f));
+                SheathCollisionSystem.checkAndPlaySound(player, key + "_sheath", postStack);
+                itemRenderer.renderStatic(new ItemStack(sheathItem), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                        packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
+                postStack.popPose();
+            }
+        }
+        postStack.popPose();
+    }
+
+    // matrix, turned half a turn about the vertical axis (y) through its own translation, in the space it is defined in.
+    private static OpenMatrix4f turnAboutVertical(OpenMatrix4f matrix) {
+        yesman.epicfight.api.utils.math.Vec3f p = matrix.toTranslationVector();
+        OpenMatrix4f turn = new OpenMatrix4f();
+        turn.translate(p.x, p.y, p.z);
+        turn.rotateDeg(180.0f, yesman.epicfight.api.utils.math.Vec3f.Y_AXIS);
+        turn.translate(-p.x, -p.y, -p.z);
+        return new OpenMatrix4f(matrix).mulFront(turn);
+    }
+
+    // The generic sheath of a detached-sheath category (waist: the one with the string), except for EpicFight-Resurrection's great
+    // tachi, which has its own two (same pattern, bigger).
+    private static Item detachedSheathItem(ItemStack blade, DetachedSheathSpec spec, boolean waist) {
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(blade.getItem());
+        if (id != null && "cdmoveset:great_tachi".equals(id.toString())) {
+            return waist ? Epic_fight_sheathing_master.GREAT_TACHI_SHEATH_WITH_STRING.get()
+                         : Epic_fight_sheathing_master.GREAT_TACHI_SHEATH.get();
+        }
+        return waist ? spec.waistSheathItem().get() : spec.backSheathItem().get();
+    }
+
+    // A nudge of BODY AND SHEATH TOGETHER, "<item key>_all" (see itemNudgeKey; none when not registered), for an item whose sheath
+    // is a separate item: both are moved the same way, in every position.
+    //  - WAIST: both are drawn in the frame of the position of the body (Torso + the waist key + its rotations), so the nudge is
+    //    applied there (applyCommonNudge), before the body and before the sheath's own offset from the body.
+    //  - BACK: body and sheath are placed separately from the Chest bone (own corrections, own keys), so the nudge is made
+    //    in the space of the Chest bone, for both, by conjugating it with the bone pose: pose * nudge * pose^-1 in front of
+    //    the matrix of each (withCommonBoneNudge).
+    private static boolean hasCommonNudge(ItemStack stack) {
+        String base = itemNudgeKey(stack);
+        return base != null && TuneableOffset.REGISTRY.get(base + "_all") != null;
+    }
+
+    private static void applyCommonNudge(PoseStack postStack, ItemStack stack) {
+        String base = itemNudgeKey(stack);
+        if (base == null) return;
+        applyOffset(postStack, TuneableOffset.REGISTRY.get(base + "_all"), false);
+    }
+
+    private static OpenMatrix4f withCommonBoneNudge(OpenMatrix4f matrix, OpenMatrix4f bonePose, ItemStack stack) {
+        if (matrix == null || !hasCommonNudge(stack)) return matrix;
+        OpenMatrix4f nudge = buildOffsetMatrix(itemNudgeKey(stack) + "_all");
+        OpenMatrix4f inverse = new OpenMatrix4f(bonePose);
+        inverse.invert();
+        OpenMatrix4f world = new OpenMatrix4f(bonePose);
+        world.mulBack(nudge);
+        world.mulBack(inverse);
+        return new OpenMatrix4f(matrix).mulFront(world);
+    }
+
+    // A nudge of the BODY MODEL alone, in every position (waist, back, held while climbing), on top of the per-mode ones:
+    // "<item key>_model" (see itemNudgeKey), zero when not registered. For a model that sits a little off where the category's
+    // sheath expects it (EpicFight-Resurrection's great tachi, whose picture is bigger than the tachi's). Not "_waist": a tachi
+    // with a "_waist" key of its own uses that key instead of the tachi waist position.
+    private static void applyBodyModelNudge(PoseStack postStack, ItemStack stack) {
+        String base = itemNudgeKey(stack);
+        if (base == null) return;
+        applyOffset(postStack, TuneableOffset.REGISTRY.get(base + "_model"), false);
+    }
+
+    // EpicFight-Resurrection's great tachi in the OFF hand: carried like a second tachi, in the OPPOSITE mode of the setting (the
+    // setting says waist: the off-hand one goes on the back; the setting says back: it goes to the waist), so that it does not
+    // sit where the main-hand one does. The positions and the keys are the ones of the main-hand tachi in that mode, nothing
+    // of its own and nothing mirrored.
+    // Also the tachis of its vanilla-textured set (cdmoveset:s_<tier>_tachi), which are dual-wielded too.
+    private static boolean isOffhandMirrorTachi(ItemStack stack) {
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (id == null || !"cdmoveset".equals(id.getNamespace())) return false;
+        String path = id.getPath();
+        return path.equals("great_tachi") || (path.startsWith("s_") && path.endsWith("_tachi"));
+    }
+
+    // Its sheath, in that mode: drawn whether Epic Fight draws the blade in the hand or the blade is stowed.
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void renderOffhandDetachedSheath(
+            LivingEntityPatch entitypatch, Player player, PoseStack postStack, MultiBufferSource buffer, int packedLight,
+            OpenMatrix4f[] poses, HumanoidArmature humanoidArmature,
+            net.minecraft.client.renderer.entity.ItemRenderer itemRenderer) {
+        ItemStack off = player.getOffhandItem();
+        if (off.isEmpty() || !isOffhandMirrorTachi(off) || !SheathAllowlist.isSheathAllowed(off)) return;
+        if (weaponCategoryOf(off) != CapabilityItem.WeaponCategories.TACHI) return;
+        DetachedSheathSpec spec = DETACHED_SHEATH_SPECS.get(CapabilityItem.WeaponCategories.TACHI);
+        RenderItemBase renderer = ClientEngine.getInstance().renderEngine.getItemRenderer(off);
+        if (spec == null || renderer == null) return;
+        boolean waist = !useWaistConfig(off, CapabilityItem.WeaponCategories.TACHI);
+        try {
+            SheathCollisionSystem.instanceSlot = 41; // the off-hand one: its own collision state
+            renderDetachedSheathAtMode(off, CapabilityItem.WeaponCategories.TACHI, spec, renderer, entitypatch, postStack, buffer,
+                    packedLight, poses, humanoidArmature, itemRenderer, waist);
+        } finally {
+            SheathCollisionSystem.instanceSlot = 0;
+        }
+    }
+
+    // Its blade, stowed (Epic Fight does not draw it in the hand), in that mode: the same as the held main-hand tachi stowed
+    // for a ladder (waist: Torso + the waist key; back: the Chest correction, tachi_back and the nudges).
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void renderOffhandTachiBody(
+            LivingEntityPatch entitypatch, ItemStack stack, PoseStack postStack, MultiBufferSource buffer, int packedLight,
+            OpenMatrix4f[] poses, HumanoidArmature humanoidArmature,
+            net.minecraft.client.renderer.entity.ItemRenderer itemRenderer) {
+        DetachedSheathSpec spec = DETACHED_SHEATH_SPECS.get(CapabilityItem.WeaponCategories.TACHI);
+        RenderItemBase renderer = ClientEngine.getInstance().renderEngine.getItemRenderer(stack);
+        if (spec == null || renderer == null) return;
+        boolean waist = !useWaistConfig(stack, CapabilityItem.WeaponCategories.TACHI);
+
+        postStack.pushPose();
+        if (waist) {
+            TuneableOffset off = TuneableOffset.REGISTRY.get(
+                    resolveWaistOffsetKey(stack, CapabilityItem.WeaponCategories.TACHI, spec, entitypatch, humanoidArmature));
+            OpenMatrix4f torso = new OpenMatrix4f(poses[humanoidArmature.torso.getId()]);
+            if (off != null) torso.translate(off.tx, off.ty, off.tz);
+            MathUtils.mulStack(postStack, torso);
+            if (off != null) {
+                postStack.mulPose(Axis.XP.rotationDegrees(off.rotX));
+                postStack.mulPose(Axis.YP.rotationDegrees(off.rotY));
+                postStack.mulPose(Axis.ZP.rotationDegrees(off.rotZ));
+            }
+            applyCommonNudge(postStack, stack);
+        } else {
+            OpenMatrix4f matrixMain = resolveChestCorrectionViaMainHand(renderer, entitypatch, humanoidArmature, poses);
+            matrixMain = withCommonBoneNudge(matrixMain, poses[humanoidArmature.chest.getId()], stack);
+            MathUtils.mulStack(postStack, matrixMain);
+            applyOffset(postStack, TuneableOffset.REGISTRY.get("tachi_back"), false);
+            applyItemBackNudge(postStack, stack);
+        }
+        applyBodyModelNudge(postStack, stack);
+        itemRenderer.renderStatic(stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
+        postStack.popPose();
+    }
+
     private static boolean isSatsujin(ItemStack stack) {
         if (stack.isEmpty()) return false;
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
@@ -3115,6 +3410,13 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             } else {
                 renderDaggerAtWaist("dagger", slot0, player, postStack, buffer, packedLight, poses, humanoidArmature.thighR);
             }
+            return;
+        }
+
+        // EpicFight-Resurrection's 3D katana / phantom katana / yamato: blade + its own sheath (yamato: one model), waist or back.
+        if (isResurrectionBlade(slot0)) {
+            renderResurrectionBlade(entitypatch, player, slot0, postStack, buffer, packedLight, poses, humanoidArmature,
+                    itemRenderer);
             return;
         }
 
@@ -3237,6 +3539,8 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             postStack.mulPose(Axis.ZP.rotationDegrees(rotZ));
 
             // Blade body at blade transform
+            applyCommonNudge(postStack, slot0);
+            applyBodyModelNudge(postStack, slot0);
             itemRenderer.renderStatic(slot0, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                     packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
 
@@ -3317,6 +3621,7 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
         }
 
         poses[chestId] = originalChestPose;
+        matrixMain = withCommonBoneNudge(matrixMain, originalChestPose, slot0);
 
         if (isMoonless(slot0)) {
             renderMoonless(player, slot0, matrixMain, postStack, buffer, packedLight, poses, humanoidArmature, itemRenderer);
@@ -3361,6 +3666,8 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             String ownTag = itemHitboxTag(slot0, null);
             if (ownTag != null) SheathCollisionSystem.checkAndPlaySound(player, ownTag, postStack);
         }
+        if (isResurrectionGreatsword(slot0)) applyResurrectionGreatswordModelFix(postStack);
+        applyBodyModelNudge(postStack, slot0);
         itemRenderer.renderStatic(slot0, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                 packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
         postStack.popPose();

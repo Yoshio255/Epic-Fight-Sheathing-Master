@@ -571,6 +571,44 @@ public class TuneableOffset {
                 90.0f     // rotZ
         ));
 
+        // ── EpicFight-Resurrection (cdmoveset) vanilla-textured weapons: one set of per-item nudges per type (all six tiers of
+        // cdmoveset:s_<tier>_<type> share it), on top of the position of the Epic Fight category they are read as. Zero until tuned
+        // in game: "_back" / "_waist" (and "_back_off" / "_waist_off" for a second, left-side copy), e.g. /efsm tune
+        // cdmoveset.s_greatsword_back ty 0.1
+        for (String type : new String[]{"sword", "longsword", "greatsword", "spear", "tachi", "dagger"}) {
+            for (String suffix : new String[]{"_back", "_waist", "_back_off", "_waist_off"}) {
+                REGISTRY.putIfAbsent("cdmoveset.s_" + type + suffix, new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+            }
+        }
+        // The longsword: tuned in game in BACK mode so that the body fits its sheath. The sheath follows the body's base position
+        // without this per-item nudge, and the misfit comes from the model (not from the mode), so the same shift is used for
+        // WAIST mode and for the left-side copies.
+        for (String suffix : new String[]{"_back", "_waist", "_back_off", "_waist_off"}) {
+            REGISTRY.put("cdmoveset.s_longsword" + suffix, new TuneableOffset(0.0f, -0.066f, 0.0f, 0.0f, 0.0f, 0.0f));
+        }
+
+        // ── EpicFight-Resurrection (cdmoveset) 3D katana / phantom katana / yamato (see renderResurrectionBlade): the nudge on top
+        // of the katana position, per mode ("_waist", "_back"), and for the sheath, relative to the blade ("_sheath"; not for the
+        // yamato, one model). Zero until tuned in game.
+        for (String id : new String[]{"katana", "phantom_katana", "yamato"}) {
+            for (String suffix : new String[]{"_waist", "_back"}) {
+                REGISTRY.putIfAbsent("cdmoveset." + id + suffix, new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+            }
+        }
+        // The great tachi (read as a tachi): "_model" nudges the body model alone, in every position, so that it fits the
+        // sheath; tuned in game in BACK mode and used for the waist too (the misfit is the model's, not the mode's). "_back" is a
+        // further nudge in BACK mode, zero until tuned. (No "_waist" key on purpose: an item with its own waist key does not use
+        // the tachi's one.)
+        REGISTRY.put("cdmoveset.great_tachi_model", new TuneableOffset(0.0f, -0.02f, 0.022f, -1.0f, 0.0f, 0.0f));
+        // "_all" moves body and sheath together (see applyCommonNudge / withCommonBoneNudge), zero until used.
+        REGISTRY.putIfAbsent("cdmoveset.great_tachi_all", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("cdmoveset.great_tachi_back", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        // Yamato (always carried at the waist): tuned in game.
+        REGISTRY.put("cdmoveset.yamato_waist", new TuneableOffset(0.0f, -0.1f, -0.1f, 48.0f, 0.0f, 0.0f));
+        // The sheaths, tuned in game (relative to the blade, so the same in WAIST and BACK mode).
+        REGISTRY.put("cdmoveset.katana_sheath", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -0.5f));
+        REGISTRY.put("cdmoveset.phantom_katana_sheath", new TuneableOffset(0.0f, -0.018f, 0.02f, 0.0f, 0.0f, 0.0f));
+
         // ── Weapons of Miracles (wom) weapons with their own WeaponCategory, BACK mode ───
         // Nudge applied on top of Epic Fight's normal Chest-bone position, see
         // renderCustomCategoryBody in PatchedItemInHandLayerMixin. Key: "wom.<item id>_back"

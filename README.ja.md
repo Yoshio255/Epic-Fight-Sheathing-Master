@@ -23,6 +23,7 @@
 - **EpicFight Nightfall(EFN)**
 - **Epic Fight: Avalon**
 - **Weapons of Miracles(WoM)**
+- **EpicFight-Resurrection**
 - — 完全対応です。武器ごとに専用の位置があり、ほとんどに当たり判定があります。専用の鞘があるものもあります。
 
 任意の依存として、バージョンの制限なしで宣言しています。どのバージョンでも使えますが、自己責任です。
