@@ -234,7 +234,9 @@ public class EfsmConfigScreen extends Screen {
                 addToggleRow(categoryName("sword"), "carry", () -> Config.sheatheSwordAtWaist, Config::setSheatheSwordAtWaist);
                 addToggleRow(categoryName("longsword"), "carry", () -> Config.sheatheLongswordAtWaist, Config::setSheatheLongswordAtWaist);
                 addToggleRow(Component.translatable("item.minecraft.bow"), "carry", () -> Config.sheatheBowAtWaist, Config::setSheatheBowAtWaist);
-                addToggleRow(Component.translatable(LANG + "greatsword"), "carry", () -> Config.sheatheGreatswordAtWaist, Config::setSheatheGreatswordAtWaist);
+                // with "Reforge the Sword Edge" its greatswords keep their own scabbard on the back, so this setting is locked
+                addToggleRow(Component.translatable(LANG + "greatsword"), "carry", () -> Config.sheatheGreatswordAtWaist, Config::setSheatheGreatswordAtWaist,
+                        !MeshWeaponIdleRenderer.reforgeInstalled(), Component.translatable(LANG + "greatsword_locked"));
                 // Gloves / knuckles (FIST): worn on both hands, just on / off (default off).
                 addToggleRow(Component.translatable(LANG + "glove"), "worn", () -> Config.fistGlovesWorn, Config::setFistGlovesWorn);
             }
@@ -242,6 +244,12 @@ public class EfsmConfigScreen extends Screen {
     }
 
     private void addToggleRow(Component label, String verb, BooleanSupplier getter, Consumer<Boolean> setter) {
+        addToggleRow(label, verb, getter, setter, true, null);
+    }
+
+    // enabled = false: greyed out and not clickable (with the tooltip, when there is one)
+    private void addToggleRow(Component label, String verb, BooleanSupplier getter, Consumer<Boolean> setter,
+                              boolean enabled, Component lockedTooltip) {
         Button button = Button.builder(toggleLabel(label, verb, getter.getAsBoolean()), b -> {
                     boolean newValue = !getter.getAsBoolean();
                     setter.accept(newValue);
@@ -250,6 +258,10 @@ public class EfsmConfigScreen extends Screen {
                 .pos(this.width / 2 - 100, 0)
                 .size(200, 20)
                 .build();
+        if (!enabled) {
+            button.active = false;
+            if (lockedTooltip != null) button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(lockedTooltip));
+        }
         this.rowList.add(new Row(List.of(button)));
     }
 

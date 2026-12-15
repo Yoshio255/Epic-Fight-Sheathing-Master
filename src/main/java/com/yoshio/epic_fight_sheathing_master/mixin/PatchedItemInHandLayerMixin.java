@@ -51,6 +51,7 @@ import java.util.Set;
 
 import com.yoshio.epic_fight_sheathing_master.Config;
 import com.yoshio.epic_fight_sheathing_master.Epic_fight_sheathing_master;
+import com.yoshio.epic_fight_sheathing_master.MainHandDeferral;
 import com.yoshio.epic_fight_sheathing_master.MeshWeaponIdleRenderer;
 import com.yoshio.epic_fight_sheathing_master.SheathAllowlist;
 import com.yoshio.epic_fight_sheathing_master.SheathCollisionSystem;
@@ -69,6 +70,7 @@ import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
 import yesman.epicfight.world.capabilities.item.CapabilityItem;
 import yesman.epicfight.world.capabilities.item.WeaponCategory;
 import yesman.epicfight.world.item.EpicFightItems;
+import com.yoshio.epic_fight_sheathing_master.ReforgeUchigatana;
 import yesman.epicfight.world.item.UchigatanaItem;
 
 // priority 500 (default is 1000): Mixin lets the LATER-applied redirect take an instruction two redirects both want, so with a
@@ -1171,24 +1173,41 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
 
                 applyCommonNudge(postStack, stack);
                 applyBodyModelNudge(postStack, stack);
-                itemRenderer.renderStatic(stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
-                        packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
-
-                if (katanaSheathRelativeOffset != null) {
-                    ItemStack sheathStack = new ItemStack(EpicFightItems.UCHIGATANA_SHEATH.get());
-                    postStack.pushPose();
-                    MathUtils.mulStack(postStack, katanaSheathRelativeOffset);
-                    SheathCollisionSystem.checkAndPlaySound((Entity) entitypatch.getOriginal(), "uchigatana", postStack);
-                    itemRenderer.renderStatic(sheathStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                ItemStack sheathed = katanaSheathRelativeOffset != null
+                        ? ReforgeUchigatana.sheathedModel(stack) : ItemStack.EMPTY;
+                if (!sheathed.isEmpty()) {
+                    ReforgeUchigatana.drawSheathed((Entity) entitypatch.getOriginal(), sheathed, false,
+                            postStack, buffer, packedLight);
+                } else {
+                    itemRenderer.renderStatic(stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                             packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
-                    postStack.popPose();
+
+                    if (katanaSheathRelativeOffset != null) {
+                        ItemStack sheathStack = new ItemStack(EpicFightItems.UCHIGATANA_SHEATH.get());
+                        postStack.pushPose();
+                        MathUtils.mulStack(postStack, katanaSheathRelativeOffset);
+                        SheathCollisionSystem.checkAndPlaySound((Entity) entitypatch.getOriginal(), "uchigatana", postStack);
+                        itemRenderer.renderStatic(sheathStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                                packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
+                        postStack.popPose();
+                    }
                 }
 
                 postStack.popPose();
             } else {
                 // Native BACK-mode passthrough — identical to Epic Fight's own
-                // default climbing render, same as the non-competing case.
-                passThroughDraw(renderer, stack, entitypatch, hand, poses, buffer, postStack, packedLight, partialTicks);
+                // default climbing render, same as the non-competing case. (Not for Reforge's katana, whose blade and sheath
+                // do not lie along each other that way: its sheathed model is drawn.)
+                ItemStack sheathed = ReforgeUchigatana.sheathedModel(stack);
+                if (!sheathed.isEmpty()) {
+                    postStack.pushPose();
+                    MathUtils.mulStack(postStack, renderer.getCorrectionMatrix(entitypatch, hand, poses));
+                    ReforgeUchigatana.drawSheathed((Entity) entitypatch.getOriginal(), sheathed, true,
+                            postStack, buffer, packedLight);
+                    postStack.popPose();
+                } else {
+                    passThroughDraw(renderer, stack, entitypatch, hand, poses, buffer, postStack, packedLight, partialTicks);
+                }
             }
         } else if (isDetachedSheathCategory(stack)
                 && entitypatch.getArmature() instanceof HumanoidArmature humanoidArmature
@@ -1477,6 +1496,12 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             RenderItemBase renderer, ItemStack stack, LivingEntityPatch entitypatch,
             InteractionHand hand, OpenMatrix4f[] poses, MultiBufferSource buffer,
             PoseStack postStack, int packedLight, float partialTicks) {
+        // A "Reforge the Sword Edge" weapon whose scabbard this mod moves (to the setting's place, with the tunings): drawn here with
+        // the Torso pose moved (its renderer takes its poses from the armature, so they cannot be handed over). Counts as drawn by
+        // this mod: with the main-hand hook the original call is then silenced, as for the stowed display.
+        if (MeshWeaponIdleRenderer.drawHeldReforge(renderer, stack, entitypatch, hand, buffer, postStack, packedLight, partialTicks)) {
+            return;
+        }
         if (mainHandHook && hand == InteractionHand.MAIN_HAND) {
             mainHandPassedThrough = true;
             return;
@@ -1515,7 +1540,8 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
                     && SheathAllowlist.isAllowed(stack)
                     && entitypatch.getArmature() instanceof HumanoidArmature humanoidArmature) {
                 MeshWeaponIdleRenderer.checkHeldScabbardCollision(
-                        stack, (Entity) entitypatch.getOriginal(), postStack, poses, humanoidArmature);
+                        stack, (Entity) entitypatch.getOriginal(), postStack,
+                        MeshWeaponIdleRenderer.heldScabbardPoses(stack, poses, humanoidArmature, false), humanoidArmature);
                 // Blades with a separate box sheath: the empty sheath stays on the body.
                 MeshWeaponIdleRenderer.drawHeldSheath(
                         stack, (Entity) entitypatch.getOriginal(), postStack, buffer, packedLight, poses, humanoidArmature);
@@ -1559,6 +1585,12 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
         postStack.mulPose(Axis.XP.rotationDegrees(rotX));
         postStack.mulPose(Axis.YP.rotationDegrees(rotY));
         postStack.mulPose(Axis.ZP.rotationDegrees(rotZ));
+        ItemStack sheathed = katanaSheathRelativeOffset != null ? ReforgeUchigatana.sheathedModel(stack) : ItemStack.EMPTY;
+        if (!sheathed.isEmpty()) {
+            ReforgeUchigatana.drawSheathed(entity, sheathed, false, postStack, buffer, packedLight);
+            postStack.popPose();
+            return;
+        }
         itemRenderer.renderStatic(stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                 packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
 
@@ -2587,13 +2619,19 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
 
             postStack.pushPose();
             MathUtils.mulStack(postStack, katanaSheathRelativeOffset);
-            SheathCollisionSystem.checkAndPlaySound(player, "uchigatana", postStack);
-            itemRenderer.renderStatic(sheathStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
-                    packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
+            if (!ReforgeUchigatana.sheathedModel(player.getMainHandItem()).isEmpty()) {
+                ReforgeUchigatana.drawEmptySheath(player, sheathStack, katanaSheathRelativeOffset, false,
+                        postStack, buffer, packedLight);
+            } else {
+                SheathCollisionSystem.checkAndPlaySound(player, "uchigatana", postStack);
+                itemRenderer.renderStatic(sheathStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                        packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
+            }
             postStack.popPose();
 
             postStack.popPose();
         } else {
+            ensureKatanaSheathOffsetCached(renderer, entitypatch, humanoidArmature, poses);
             Joint savedOffJoint = entitypatch.getParentJointOfHand(InteractionHand.OFF_HAND);
             entitypatch.setParentJointOfHand(InteractionHand.OFF_HAND, humanoidArmature.chest);
             OpenMatrix4f matrixOff = new OpenMatrix4f(
@@ -2602,9 +2640,15 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
 
             postStack.pushPose();
             MathUtils.mulStack(postStack, matrixOff);
-            SheathCollisionSystem.checkAndPlaySound(player, "uchigatana", postStack);
-            itemRenderer.renderStatic(sheathStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
-                    packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
+            if (katanaSheathRelativeOffset != null
+                    && !ReforgeUchigatana.sheathedModel(player.getMainHandItem()).isEmpty()) {
+                ReforgeUchigatana.drawEmptySheath(player, sheathStack, katanaSheathRelativeOffset, true,
+                        postStack, buffer, packedLight);
+            } else {
+                SheathCollisionSystem.checkAndPlaySound(player, "uchigatana", postStack);
+                itemRenderer.renderStatic(sheathStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                        packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
+            }
             postStack.popPose();
         }
     }
@@ -3541,6 +3585,12 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             // Blade body at blade transform
             applyCommonNudge(postStack, slot0);
             applyBodyModelNudge(postStack, slot0);
+            ItemStack sheathed = isNativeSheath ? ReforgeUchigatana.sheathedModel(slot0) : ItemStack.EMPTY;
+            if (!sheathed.isEmpty()) {
+                ReforgeUchigatana.drawSheathed(player, sheathed, false, postStack, buffer, packedLight);
+                postStack.popPose();
+                return;
+            }
             itemRenderer.renderStatic(slot0, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                     packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
 
@@ -3668,6 +3718,12 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
         }
         if (isResurrectionGreatsword(slot0)) applyResurrectionGreatswordModelFix(postStack);
         applyBodyModelNudge(postStack, slot0);
+        ItemStack sheathed = isNativeSheath ? ReforgeUchigatana.sheathedModel(slot0) : ItemStack.EMPTY;
+        if (!sheathed.isEmpty()) {
+            ReforgeUchigatana.drawSheathed(player, sheathed, true, postStack, buffer, packedLight);
+            postStack.popPose();
+            return;
+        }
         itemRenderer.renderStatic(slot0, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                 packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
         postStack.popPose();

@@ -19,6 +19,7 @@ package com.yoshio.epic_fight_sheathing_master.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.yoshio.epic_fight_sheathing_master.DiscardingBufferSource;
+import com.yoshio.epic_fight_sheathing_master.MainHandDeferral;
 import com.yoshio.epic_fight_sheathing_master.MainHandHooks;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.InteractionHand;
@@ -60,8 +61,37 @@ public abstract class MainHandModifyArgMixin {
     private MultiBufferSource efsm$mainHandBuffer(
             ItemStack stack, LivingEntityPatch entitypatch, InteractionHand hand, OpenMatrix4f[] poses,
             MultiBufferSource buffer, PoseStack postStack, int packedLight, float partialTicks) {
-        boolean passedThrough = ((MainHandHooks) (Object) this).efsm$mainHandDeferred(
+        boolean passedThrough = MainHandDeferral.passedThrough((MainHandHooks) (Object) this,
                 stack, entitypatch, hand, poses, buffer, postStack, packedLight, partialTicks);
         return passedThrough ? buffer : DiscardingBufferSource.INSTANCE;
+    }
+
+    // The same call's pose stack: when this mod has drawn the item, the original call gets a stack that shrinks everything to a point.
+    // A mesh weapon drawn through Epic Fight's compute shader (use_compute_shader) goes straight to the GPU and ignores the
+    // discarding buffer above; without this it would still be seen in the hand next to the stowed one.
+    @ModifyArg(
+        method = "renderLayer",
+        at = @At(
+            value = "INVOKE",
+            target = "Lyesman/epicfight/client/renderer/patched/item/RenderItemBase;" +
+                     "renderItemInHand(Lnet/minecraft/world/item/ItemStack;" +
+                     "Lyesman/epicfight/world/capabilities/entitypatch/LivingEntityPatch;" +
+                     "Lnet/minecraft/world/InteractionHand;" +
+                     "[Lyesman/epicfight/api/utils/math/OpenMatrix4f;" +
+                     "Lnet/minecraft/client/renderer/MultiBufferSource;" +
+                     "Lcom/mojang/blaze3d/vertex/PoseStack;IF)V",
+            ordinal = 0
+        ),
+        index = 5,
+        remap = false,
+        require = 0
+    )
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private PoseStack efsm$mainHandPoseStack(
+            ItemStack stack, LivingEntityPatch entitypatch, InteractionHand hand, OpenMatrix4f[] poses,
+            MultiBufferSource buffer, PoseStack postStack, int packedLight, float partialTicks) {
+        boolean passedThrough = MainHandDeferral.passedThrough((MainHandHooks) (Object) this,
+                stack, entitypatch, hand, poses, buffer, postStack, packedLight, partialTicks);
+        return passedThrough ? postStack : MainHandDeferral.vanishing();
     }
 }

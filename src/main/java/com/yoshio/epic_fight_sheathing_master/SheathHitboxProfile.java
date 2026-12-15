@@ -222,6 +222,79 @@ public class SheathHitboxProfile {
         // pole leans: z = 0.0133 - 0.0699 * y (0.14 at the lower end, -0.09 at the top). Cubes (half 0.1) 0.25 apart from
         // y -1.8: 14 boxes (count set in game) to y 1.45, z following the lean (step z -0.0175).
         REGISTRY.put("wom.staff", new SheathHitboxProfile(0.1f, 0.1f, 0.1f, 0f, -1.8f, 0.139f, 0f, 0.25f, -0.0175f, 14));
+        // "Reforge the Sword Edge" meshes (see MeshWeaponIdleRenderer), computed from the iron meshes; the other tiers are alike.
+        // Tachi and sword: boxes on the scabbard, in its Torso-joint frame (x right, y up, z back; the scabbard hangs from its
+        // mouth back and down at the left hip): the tachi's mouth at (-0.275, 0.116, -0.459), its tip at (-0.275, -0.314, 1.061)
+        // (1.58 long), 6 cubes 0.268 apart from 0.12 below the mouth; the sword's mouth (-0.275, 0.126, -0.289) to the tip
+        // (-0.275, -0.384, 0.711) (1.12 long), 5 cubes 0.23 apart. Untuned in game. Tune: /efsm hitbox reforge.tachi ...
+        REGISTRY.put("reforge.tachi", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.275f, 0.083f, -0.344f, 0f, -0.0729f, 0.2578f, 6));
+        REGISTRY.put("reforge.sword", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.275f, 0.0805f, -0.2f, 0f, -0.1045f, 0.205f, 5));
+        // One set per weapon ("reforge.<type>.<tier>", the six tiers have different shapes), generated from each mesh: tachi and
+        // sword = cubes along the weapon's own scabbard (centre line of its mesh, from 0.12 below the mouth to 0.12 above the tip,
+        // 0.27 apart, in the Torso frame); the other types = cubes along the blade from the grip (-z, 0.25 apart; the lengths:
+        // longsword 1.77-1.85, greatsword 2.07-2.1, dagger and spear see the mesh). The shared "reforge.<type>" tags above are
+        // the fallback when a weapon has none.
+        // One set per weapon ("reforge.<type>.<tier>", the six tiers have different shapes), generated from each mesh: tachi, sword,
+        // longsword, greatsword and dagger = cubes along the weapon's own scabbard (centre line of its mesh, 0.1-0.12 from the mouth
+        // to 0.1-0.12 from the tip, 0.18-0.27 apart, in the Torso frame); the spear and the plain wooden / stone greatsword =
+        // cubes along the blade from the grip (-z, 0.25 apart). The shared "reforge.<type>" tags below are the fallback.
+        // The off-hand (dual wield) meshes "reforge.<type>.<tier>_l" (sword, dagger): the same, for the scabbard at the other hip.
+        REGISTRY.put("reforge.sword.wooden_l", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, 0.24624f, 0.03165f, -0.16725f, 0.0f, -0.06126f, 0.22929f, 4));
+        REGISTRY.put("reforge.sword.stone_l", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, 0.2459f, 0.03677f, -0.16371f, 0.0f, -0.06578f, 0.23645f, 4));
+        REGISTRY.put("reforge.sword.iron_l", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, 0.25814f, 0.02991f, -0.17142f, 0.0f, -0.07428f, 0.27322f, 4));
+        REGISTRY.put("reforge.sword.golden_l", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, 0.25876f, 0.04825f, -0.2076f, -0.00021f, -0.0737f, 0.27375f, 4));
+        REGISTRY.put("reforge.sword.diamond_l", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, 0.25703f, 0.03522f, -0.17942f, 0.00008f, -0.08408f, 0.26889f, 4));
+        REGISTRY.put("reforge.sword.netherite_l", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, 0.25743f, 0.05079f, -0.19053f, 0.0f, -0.09432f, 0.26371f, 4));
+        REGISTRY.put("reforge.dagger.wooden_l", new SheathHitboxProfile(0.08f, 0.08f, 0.06f, -0.26114f, 0.14462f, 0.21933f, 0.21783f, -0.02108f, -0.02016f, 3));
+        REGISTRY.put("reforge.dagger.stone_l", new SheathHitboxProfile(0.08f, 0.08f, 0.06f, -0.25721f, 0.15021f, 0.21894f, 0.20954f, -0.02114f, -0.02106f, 3));
+        REGISTRY.put("reforge.dagger.iron_l", new SheathHitboxProfile(0.08f, 0.08f, 0.06f, -0.25937f, 0.14445f, 0.21584f, 0.1769f, -0.01671f, -0.01521f, 4));
+        REGISTRY.put("reforge.dagger.golden_l", new SheathHitboxProfile(0.08f, 0.08f, 0.06f, -0.2634f, 0.15296f, 0.21916f, 0.17946f, -0.02015f, -0.01441f, 4));
+        REGISTRY.put("reforge.dagger.diamond_l", new SheathHitboxProfile(0.08f, 0.08f, 0.06f, -0.27423f, 0.14477f, 0.21574f, 0.16775f, -0.01458f, -0.0151f, 4));
+        REGISTRY.put("reforge.dagger.netherite_l", new SheathHitboxProfile(0.08f, 0.08f, 0.06f, -0.2777f, 0.13943f, 0.21321f, 0.17312f, -0.01681f, -0.01707f, 4));
+        REGISTRY.put("reforge.tachi.wooden", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.28262f, 0.0863f, -0.34405f, -0.00011f, -0.06161f, 0.25769f, 6));
+        REGISTRY.put("reforge.tachi.stone", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.28352f, 0.08679f, -0.34156f, -0.00011f, -0.06215f, 0.25755f, 6));
+        REGISTRY.put("reforge.tachi.iron", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.27944f, 0.06336f, -0.3305f, -0.00006f, -0.06363f, 0.2539f, 6));
+        REGISTRY.put("reforge.tachi.golden", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.28341f, 0.08079f, -0.35045f, -0.00006f, -0.0702f, 0.26359f, 6));
+        // Reforge's sheathed katana (ReforgeUchigatana): in the blade's frame, along the sheath from the guard to the tip
+        REGISTRY.put("reforge.uchigatana", new SheathHitboxProfile(0.08f, 0.12f, 0.12f, -0.038f, 0.25f, 0.079f, 0.0f, 0.35f, 0.04f, 5));
+        REGISTRY.put("reforge.tachi.diamond", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.28336f, 0.0609f, -0.32875f, -0.00006f, -0.06062f, 0.25464f, 6));
+        REGISTRY.put("reforge.tachi.netherite", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.28315f, 0.08345f, -0.37852f, 0.00004f, -0.06839f, 0.27563f, 6));
+        REGISTRY.put("reforge.sword.wooden", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.28039f, 0.05297f, -0.13729f, 0.0f, -0.08954f, 0.21979f, 4));
+        REGISTRY.put("reforge.sword.stone", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.27972f, 0.05471f, -0.13777f, 0.0f, -0.09341f, 0.22695f, 4));
+        REGISTRY.put("reforge.sword.iron", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.27762f, 0.05184f, -0.15894f, 0.0f, -0.12511f, 0.25399f, 4));
+        REGISTRY.put("reforge.sword.golden", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.27597f, 0.05854f, -0.15876f, -0.00021f, -0.12129f, 0.25624f, 4));
+        REGISTRY.put("reforge.sword.diamond", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.27998f, 0.05567f, -0.14123f, 0.00008f, -0.12051f, 0.25466f, 4));
+        REGISTRY.put("reforge.sword.netherite", new SheathHitboxProfile(0.08f, 0.12f, 0.14f, -0.2811f, 0.07371f, -0.13448f, 0.0f, -0.12964f, 0.24826f, 4));
+        REGISTRY.put("reforge.longsword.wooden", new SheathHitboxProfile(0.1f, 0.1f, 0.06f, 0.51357f, 0.73663f, 0.18083f, -0.20928f, -0.18586f, 0.0f, 6));
+        REGISTRY.put("reforge.longsword.stone", new SheathHitboxProfile(0.1f, 0.1f, 0.06f, 0.51151f, 0.73705f, 0.18481f, -0.21133f, -0.18894f, 0.0f, 6));
+        REGISTRY.put("reforge.longsword.iron", new SheathHitboxProfile(0.1f, 0.1f, 0.06f, 0.50947f, 0.72615f, 0.17882f, -0.20496f, -0.18109f, 0.0f, 6));
+        REGISTRY.put("reforge.longsword.golden", new SheathHitboxProfile(0.1f, 0.1f, 0.06f, 0.51468f, 0.73828f, 0.17952f, -0.18725f, -0.16581f, 0.0f, 7));
+        REGISTRY.put("reforge.longsword.diamond", new SheathHitboxProfile(0.1f, 0.1f, 0.06f, -0.25207f, 0.14674f, -0.39425f, 0.00006f, -0.13209f, 0.25518f, 6));
+        REGISTRY.put("reforge.longsword.netherite", new SheathHitboxProfile(0.1f, 0.1f, 0.06f, 0.53387f, 0.74103f, 0.17354f, -0.22159f, -0.19723f, -0.00019f, 6));
+        REGISTRY.put("reforge.greatsword.iron", new SheathHitboxProfile(0.1f, 0.1f, 0.06f, 0.58921f, 0.80699f, 0.16975f, -0.19938f, -0.18779f, -0.00016f, 7));
+        REGISTRY.put("reforge.greatsword.golden", new SheathHitboxProfile(0.1f, 0.1f, 0.06f, 0.58717f, 0.80474f, 0.16803f, -0.19381f, -0.18357f, -0.00005f, 7));
+        REGISTRY.put("reforge.greatsword.diamond", new SheathHitboxProfile(0.1f, 0.1f, 0.06f, 0.58779f, 0.81893f, 0.1743f, -0.19621f, -0.19892f, -0.00026f, 7));
+        REGISTRY.put("reforge.greatsword.netherite", new SheathHitboxProfile(0.1f, 0.1f, 0.06f, 0.60601f, 0.80467f, 0.17075f, -0.19919f, -0.18283f, -0.00013f, 7));
+        REGISTRY.put("reforge.dagger.wooden", new SheathHitboxProfile(0.08f, 0.08f, 0.06f, 0.25226f, 0.24585f, 0.16176f, -0.20203f, -0.08652f, 0.0f, 3));
+        REGISTRY.put("reforge.dagger.stone", new SheathHitboxProfile(0.08f, 0.08f, 0.06f, 0.25063f, 0.24815f, 0.15748f, -0.19441f, -0.08368f, 0.0f, 3));
+        REGISTRY.put("reforge.dagger.iron", new SheathHitboxProfile(0.08f, 0.08f, 0.06f, 0.25626f, 0.24788f, 0.16034f, -0.16479f, -0.06818f, 0.0f, 4));
+        REGISTRY.put("reforge.dagger.golden", new SheathHitboxProfile(0.08f, 0.08f, 0.06f, 0.25659f, 0.24557f, 0.16248f, -0.16672f, -0.07088f, 0.00004f, 4));
+        REGISTRY.put("reforge.dagger.diamond", new SheathHitboxProfile(0.08f, 0.08f, 0.06f, 0.25373f, 0.23268f, 0.16449f, -0.15716f, -0.06231f, -0.00016f, 4));
+        REGISTRY.put("reforge.dagger.netherite", new SheathHitboxProfile(0.08f, 0.08f, 0.06f, 0.27431f, 0.25098f, 0.16046f, -0.16115f, -0.06763f, -0.00015f, 4));
+        REGISTRY.put("reforge.greatsword.wooden", new SheathHitboxProfile(0.1f, 0.1f, 0.1f, 0.0f, 0.05f, -0.35f, 0.0f, 0.0f, -0.25f, 7));
+        REGISTRY.put("reforge.greatsword.stone", new SheathHitboxProfile(0.1f, 0.1f, 0.1f, 0.0f, 0.05f, -0.35f, 0.0f, 0.0f, -0.25f, 7));
+        REGISTRY.put("reforge.spear.wooden", new SheathHitboxProfile(0.08f, 0.08f, 0.1f, 0.0f, 0.05f, -0.4f, 0.0f, 0.0f, -0.25f, 6));
+        REGISTRY.put("reforge.spear.stone", new SheathHitboxProfile(0.08f, 0.08f, 0.1f, 0.0f, 0.05f, -0.4f, 0.0f, 0.0f, -0.25f, 6));
+        REGISTRY.put("reforge.spear.iron", new SheathHitboxProfile(0.08f, 0.08f, 0.1f, 0.0f, 0.05f, -0.4f, 0.0f, 0.0f, -0.25f, 6));
+        REGISTRY.put("reforge.spear.golden", new SheathHitboxProfile(0.08f, 0.08f, 0.1f, 0.0f, 0.05f, -0.4f, 0.0f, 0.0f, -0.25f, 6));
+        REGISTRY.put("reforge.spear.diamond", new SheathHitboxProfile(0.08f, 0.08f, 0.1f, 0.0f, 0.05f, -0.4f, 0.0f, 0.0f, -0.25f, 6));
+        REGISTRY.put("reforge.spear.netherite", new SheathHitboxProfile(0.08f, 0.08f, 0.1f, 0.0f, 0.05f, -0.4f, 0.0f, 0.0f, -0.25f, 6));
+        // The other types: boxes along the blade in the weapon's own frame (the blade runs along -z from the grip), like
+        // efn.air_tachi: longsword 1.79 long, greatsword 2.09, dagger 0.87, spear (a 1.85 long head and shaft ahead of the hand).
+        REGISTRY.put("reforge.longsword", new SheathHitboxProfile(0.08f, 0.08f, 0.1f, 0f, 0.05f, -0.35f, 0f, 0.0f, -0.25f, 6));
+        REGISTRY.put("reforge.greatsword", new SheathHitboxProfile(0.1f, 0.1f, 0.1f, 0f, 0.05f, -0.35f, 0f, 0.0f, -0.25f, 7));
+        REGISTRY.put("reforge.dagger", new SheathHitboxProfile(0.06f, 0.06f, 0.08f, 0f, 0.05f, -0.3f, 0f, 0.0f, -0.2f, 3));
+        REGISTRY.put("reforge.spear", new SheathHitboxProfile(0.08f, 0.08f, 0.1f, 0f, 0.05f, -0.4f, 0f, 0.0f, -0.25f, 7));
         // EpicFight-Resurrection (cdmoveset), computed from the OBJ models like nova (frame = model * display of the third person
         // right hand). Untuned in game. Tune: /efsm hitbox cdmoveset.katana_sheath ...
         // katana's sheath (renderResurrectionBlade; the frame is then turned half a turn about z and lifted onto the blade): it

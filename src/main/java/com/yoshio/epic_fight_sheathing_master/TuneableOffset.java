@@ -587,6 +587,130 @@ public class TuneableOffset {
             REGISTRY.put("cdmoveset.s_longsword" + suffix, new TuneableOffset(0.0f, -0.066f, 0.0f, 0.0f, 0.0f, 0.0f));
         }
 
+        // ── "Reforge the Sword Edge" (sword_edge_reforge) meshes, drawn by MeshWeaponIdleRenderer like EFN's mesh weapons: one set of keys
+        // per type (the six tiers share it): "reforge.<type>" = WAIST, "reforge.<type>_back" = BACK; the sword and the tachi
+        // (blade + own scabbard) also "reforge.<type>_all", which moves blade and scabbard together. Zero until tuned in game.
+        for (String type : new String[]{"sword", "longsword", "greatsword", "tachi", "dagger", "spear"}) {
+            REGISTRY.putIfAbsent("reforge." + type, new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+            REGISTRY.putIfAbsent("reforge." + type + "_back", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        }
+        // The spear has no waist position (always on the back), so both names are the same entry: whichever is typed takes effect.
+        REGISTRY.put("reforge.spear_back", new TuneableOffset(0.0f, 0.0f, -0.08f, 9.0f, 0.0f, 0.0f));   // tuned in game
+        REGISTRY.put("reforge.spear", REGISTRY.get("reforge.spear_back"));
+        // Every tachi pushed 0.02 deeper into its scabbard (tuned in game; tz is along the scabbard).
+        REGISTRY.put("reforge.tachi", new TuneableOffset(0.0f, 0.0f, 0.02f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.sword_all", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        for (String type : new String[]{"longsword", "greatsword", "dagger"}) {
+            REGISTRY.putIfAbsent("reforge." + type + "_all", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        }
+        // One weapon alone (the tier's own blade-in-scabbard correction, on top of "reforge.<type>"): zero until tuned.
+        REGISTRY.putIfAbsent("reforge.tachi.wooden", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.tachi.stone", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.tachi.iron", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.tachi.golden", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.tachi.diamond", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        // tz = along the scabbard (+ = deeper). The netherite tachi is pushed in 0.03 less than the shared value (tuned in game).
+        REGISTRY.putIfAbsent("reforge.tachi.netherite", new TuneableOffset(0.0f, 0.0f, -0.03f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.sword.wooden", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.sword.stone", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.sword.iron", new TuneableOffset(0.0f, 0.0f, 0.02f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.sword.golden", new TuneableOffset(0.0f, 0.0f, 0.01f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.sword.diamond", new TuneableOffset(0.0f, 0.0f, 0.01f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.sword.netherite", new TuneableOffset(-0.12f, -0.01f, 0.047f, 11.0f, 0.0f, 180.0f));
+        // longsword: pushed deeper per tier (tuned in game; tz along the scabbard; wooden and stone fit as they are)
+        REGISTRY.putIfAbsent("reforge.longsword.wooden", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.longsword.stone", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.longsword.iron", new TuneableOffset(0.0f, 0.0f, 0.02f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.longsword.golden", new TuneableOffset(0.0f, 0.0f, 0.03f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.longsword.diamond", new TuneableOffset(0.0f, 0.0f, 0.01f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.longsword.netherite", new TuneableOffset(0.0f, 0.0f, 0.12f, 0.0f, 0.0f, 0.0f));
+        // iron / diamond greatsword: pushed deeper so the clasp part is in (tuned in game; tz along the scabbard)
+        REGISTRY.putIfAbsent("reforge.greatsword.iron", new TuneableOffset(0.0f, 0.0f, 0.1f, 0.0f, 0.0f, 0.0f));
+        // The spear is always carried on the back: "reforge.spear_back" moves all six, "reforge.spear.<tier>" (on top of it) one alone.
+        for (String tier : new String[]{"wooden", "stone", "iron", "golden", "diamond", "netherite"}) {
+            REGISTRY.putIfAbsent("reforge.spear." + tier, new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        }
+        // no scabbard of its own: carried like a plain blade, the key moves just this one (tx/ty/tz plain axes, rotations around the grip)
+        // (tuned in game: wood and stone share the same shape, both moved the same way)
+        REGISTRY.putIfAbsent("reforge.greatsword.wooden", new TuneableOffset(0.2f, 0.1f, 0.0f, 15.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.greatsword.stone", new TuneableOffset(0.2f, 0.1f, 0.0f, 15.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.greatsword.golden", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.greatsword.diamond", new TuneableOffset(0.0f, 0.0f, 0.02f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.greatsword.netherite", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.dagger.wooden", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.dagger.stone", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        // The iron dagger's hilt is bent 13 degrees against its blade: turned 8 degrees around the blade tip (tuned in game).
+        REGISTRY.putIfAbsent("reforge.dagger.iron", new TuneableOffset(0.0f, 0.0f, 0.01f, -8.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.dagger.golden", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.dagger.diamond", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.dagger.netherite", new TuneableOffset(0.0f, 0.0f, 0.03f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.putIfAbsent("reforge.tachi_all", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        // One weapon alone, blade AND scabbard together ("reforge.<type>.<tier>_all", on top of "reforge.<type>_all"): zero until tuned.
+        for (String type : new String[]{"tachi", "sword", "longsword", "greatsword", "dagger"}) {
+            for (String tier : new String[]{"wooden", "stone", "iron", "golden", "diamond", "netherite"}) {
+                if (type.equals("greatsword") && (tier.equals("wooden") || tier.equals("stone"))) continue;   // no scabbard of its own
+                REGISTRY.putIfAbsent("reforge." + type + "." + tier + "_all", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+            }
+        }
+        // The same for a flat back scabbard (longsword, greatsword, dagger) set to the WAIST: the whole thing carried at the left hip
+        // takes these instead of the "_all" ones (those are for its back state). Zero until tuned.
+        // (only the longsword: the greatsword and the dagger never go to the hip)
+        REGISTRY.putIfAbsent("reforge.longsword_waist_all", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        for (String tier : new String[]{"wooden", "stone", "iron", "golden", "diamond", "netherite"}) {
+            REGISTRY.putIfAbsent("reforge.longsword." + tier + "_waist_all", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        }
+        // ── The OFF-hand meshes (dual wield: the second idle weapon / the off-hand weapon) of the sword and the dagger: the same keys with the
+        // suffix "_l" ("reforge.<type>_l" = waist, "_back_l" = back, "_all_l", and per weapon "reforge.<type>.<tier>_l", "..._all_l").
+        // The sword's scabbard hangs at the other hip, the dagger's stays where its mesh puts it; the blade is on the left hand.
+        for (String type : new String[]{"sword", "dagger"}) {
+            REGISTRY.putIfAbsent("reforge." + type + "_l", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+            REGISTRY.putIfAbsent("reforge." + type + "_back_l", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+            REGISTRY.putIfAbsent("reforge." + type + "_all_l", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+            for (String tier : new String[]{"wooden", "stone", "iron", "golden", "diamond", "netherite"}) {
+                String key = "reforge." + type + "." + tier;
+                REGISTRY.putIfAbsent(key + "_l", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+                REGISTRY.putIfAbsent(key + "_all_l", new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+            }
+        }
+        // Starting values carried over from the main-hand weapon of the same tier (made the same way, tuned in game there): not yet checked
+        // on the off-hand one.
+        REGISTRY.put("reforge.sword.iron_l", new TuneableOffset(0.0f, 0.0f, 0.02f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.put("reforge.sword.golden_l", new TuneableOffset(0.0f, 0.0f, 0.01f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.put("reforge.sword.diamond_l", new TuneableOffset(0.0f, 0.0f, 0.01f, 0.0f, 0.0f, 0.0f));
+        // (the off-hand netherite sword's scabbard is not an exact mirror of the main-hand one: measured on its own mesh, the thickness
+        // shift turns around and the roll is 10 instead of 11; the same blade-in-scabbard fit as the main-hand one, 0.027 rms)
+        REGISTRY.put("reforge.sword.netherite_l", new TuneableOffset(-0.12f, 0.01f, 0.047f, 10.0f, 0.0f, 180.0f));
+        // the tachi carried on the BACK (blade; its scabbard follows; tuned in game)
+        REGISTRY.put("reforge.tachi_back", new TuneableOffset(0.15f, 0.2f, 0.0f, 0.0f, 0.0f, 0.0f));
+        // Reforge's katana (ReforgeUchigatana), on top of the usual katana position (tuned in game)
+        REGISTRY.put("reforge.uchigatana", new TuneableOffset(0.0f, -0.4f, -0.28f, 10.0f, 0.0f, 0.0f));
+        REGISTRY.put("reforge.uchigatana_back", new TuneableOffset(0.0f, -0.2f, 0.0f, 0.0f, 0.0f, 0.0f));
+        // the diamond longsword on the BACK (its scabbard is a hip one, carried like the tachi's): for now the diamond tachi's place
+        REGISTRY.put("reforge.longsword.diamond_back", new TuneableOffset(0.15f, 0.2f, 0.0f, 0.0f, 0.0f, 0.0f));
+        // the sword carried on the BACK (blade; its scabbard follows): right hand and left hand (tuned in game)
+        REGISTRY.put("reforge.sword_back", new TuneableOffset(0.2f, 0.1f, -0.05f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.put("reforge.sword_back_l", new TuneableOffset(-0.2f, 0.1f, -0.05f, 0.0f, 0.0f, 0.0f));
+        // the off-hand diamond sword (blade and scabbard together; tuned in game)
+        REGISTRY.put("reforge.sword.diamond_all_l", new TuneableOffset(-0.6f, 0.0f, 0.0f, -5.0f, 0.0f, 0.0f));
+        REGISTRY.put("reforge.dagger.iron_l",new TuneableOffset(0.0f, 0.0f, 0.01f, -8.0f, 0.0f, 0.0f));
+        REGISTRY.put("reforge.dagger.netherite_l", new TuneableOffset(0.0f, 0.0f, 0.03f, 0.0f, 0.0f, 0.0f));
+        // iron, golden and netherite greatsword: the whole thing moved the same way (tuned in game)
+        for (String tier : new String[]{"iron", "golden", "netherite"}) {
+            REGISTRY.put("reforge.greatsword." + tier + "_all", new TuneableOffset(-0.3f, -0.1f, 0.0f, 0.0f, 0.0f, 0.0f));
+        }
+        // longswords carried on the BACK, blade and scabbard together (tuned in game; every tier but the diamond one)
+        for (String tier : new String[]{"wooden", "stone", "iron", "golden", "netherite"}) {
+            REGISTRY.put("reforge.longsword." + tier + "_all", new TuneableOffset(0.02f, -0.1f, 0.0f, 0.0f, 0.0f, 10.0f));
+        }
+        // longswords at the WAIST, blade and scabbard together (tuned in game on stone / iron / golden; wooden and netherite are the
+        // same shape). The diamond one has its own value (tuned in game).
+        for (String tier : new String[]{"wooden", "stone", "iron", "golden", "netherite"}) {
+            REGISTRY.put("reforge.longsword." + tier + "_waist_all", new TuneableOffset(0.0f, -0.1f, 0.21f, 0.0f, 0.0f, 0.0f));
+        }
+        REGISTRY.put("reforge.longsword.diamond_waist_all", new TuneableOffset(0.0f, -0.03f, 0.2f, 0.0f, 0.0f, 0.0f));
+        // the diamond greatsword carried somewhere else altogether (tuned in game)
+        REGISTRY.put("reforge.greatsword.diamond_all", new TuneableOffset(-1.3f, 0.68f, 0.4f, 180.0f, 0.0f, -100.0f));
+
         // ── EpicFight-Resurrection (cdmoveset) 3D katana / phantom katana / yamato (see renderResurrectionBlade): the nudge on top
         // of the katana position, per mode ("_waist", "_back"), and for the sheath, relative to the blade ("_sheath"; not for the
         // yamato, one model). Zero until tuned in game.

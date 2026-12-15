@@ -69,7 +69,7 @@ import java.util.regex.Pattern;
  *
  * <p>Each list = (built-in defaults ∪ add) − remove; when a pattern in both
  * matches an item, remove wins. The defaults of both lists are
- * {@code minecraft:*} and {@code epicfight:*} (v1.0 behavior); the body list
+ * {@code minecraft:*} and {@code epicfight:*} (v1.0 behavior; {@code epicfight:bokken} gets no sheath); the body list
  * additionally contains the EFN weapons drawn in 3D by
  * {@link MeshWeaponIdleRenderer}. Those get a body display but none of the
  * generic category sheaths (put them into {@code sheath_add} as well to get
@@ -117,12 +117,16 @@ public final class SheathAllowlist {
         return Set.copyOf(items);
     }
 
+    // Items of the default namespaces that have no sheath unless "sheath_add" names them: Epic Fight's wooden katana (a plain
+    // SwordItem, so Epic Fight reads it as a sword and it would get the sword's sheath).
+    private static final Set<String> NO_SHEATH_ITEMS = Set.of("epicfight:bokken");
+
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
     private static final Pattern PATH = Pattern.compile("[a-z0-9_./-]+");
 
     private static final String TEMPLATE = """
             {
-              "_comment": "add/remove = items that get the idle weapon display (body). sheath_add/sheath_remove = items that ALSO get a sheath (an item needs to be on both lists). Each list = built-in defaults + add - remove (remove wins). Entries: \\"modid:*\\" for a whole mod, or \\"modid:item_id\\". Built-in defaults: minecraft:* and epicfight:* in both lists, plus the EFN weapons that can be drawn in 3D (efn:air_tachi, efn:co_tachi, efn:sword_of_pioneer, efn:ruinsgreatsword, efn:nf_shortsword, efn:nf_shortsword_2, efn:meen_spear, efn:crescent_moon, efn:thornwheel, efn:crimson_moon, efn:exsiliumgladius, efn:fire_exsiliumgladius, efn:nf_dual_sword, efn:broadblade, efn:hf_murasama, efn:hf_blade, efn:yamato_dmc_in_sheath, efn:yamato_dmc4_in_sheath, efn:kusabimaru, efn:nf_claw) in the body list, and wom:evil_tachi (Weapons of Miracles) in the sheath list. efn:nf_shortsword and efn:nf_shortsword_2 also get their own box sheath; sheath_remove turns that off. Reload in game with /efsm reload.",
+              "_comment": "add/remove = items that get the idle weapon display (body). sheath_add/sheath_remove = items that ALSO get a sheath (an item needs to be on both lists). Each list = built-in defaults + add - remove (remove wins). Entries: \\"modid:*\\" for a whole mod, or \\"modid:item_id\\". Built-in defaults: minecraft:* and epicfight:* in both lists, plus the EFN weapons that can be drawn in 3D (efn:air_tachi, efn:co_tachi, efn:sword_of_pioneer, efn:ruinsgreatsword, efn:nf_shortsword, efn:nf_shortsword_2, efn:meen_spear, efn:crescent_moon, efn:thornwheel, efn:crimson_moon, efn:exsiliumgladius, efn:fire_exsiliumgladius, efn:nf_dual_sword, efn:broadblade, efn:hf_murasama, efn:hf_blade, efn:yamato_dmc_in_sheath, efn:yamato_dmc4_in_sheath, efn:kusabimaru, efn:nf_claw) in the body list, and wom:evil_tachi (Weapons of Miracles) in the sheath list. epicfight:bokken has no sheath unless sheath_add names it. efn:nf_shortsword and efn:nf_shortsword_2 also get their own box sheath; sheath_remove turns that off. Reload in game with /efsm reload.",
               "add": [],
               "remove": [],
               "sheath_add": [],
@@ -184,6 +188,8 @@ public final class SheathAllowlist {
 
     public static boolean isSheathAllowed(Item item) {
         if (!loaded) reload();
+        // A weapon that is a 3D mesh with its own scabbard / back plate ("Reforge the Sword Edge") gets no generic sheath.
+        if (FMLEnvironment.dist == Dist.CLIENT && ClientAuto.drawsOwnScabbard(item)) return false;
         return isAllowed(item) && lookup(item, sheathCache, false);
     }
 
@@ -205,6 +211,10 @@ public final class SheathAllowlist {
         Rules r = rules;
         ListRules list = body ? r.body() : r.sheath();
         boolean result = id != null && list.matches(id);
+        if (!body && id != null && NO_SHEATH_ITEMS.contains(id.toString()) && !list.items().contains(id.toString())) {
+            cache.put(item, false);
+            return false;
+        }
         // Body: besides the list, any item Epic Fight treats as a weapon (it has a capability of its own, i.e.
         // not the EMPTY one every unknown item gets) is shown, unless it is removed from the list. A positive
         // answer is cached; a negative one is not (capabilities may not be loaded yet), so it is asked again.
@@ -232,6 +242,10 @@ public final class SheathAllowlist {
     private static final class ClientAuto {
         static Boolean decide(Item item, ResourceLocation id) {
             return VanillaLikeDetector.decide(item, id);
+        }
+
+        static boolean drawsOwnScabbard(Item item) {
+            return MeshWeaponIdleRenderer.drawsOwnScabbard(item);
         }
 
         static boolean isEpicFightWeapon(Item item) {

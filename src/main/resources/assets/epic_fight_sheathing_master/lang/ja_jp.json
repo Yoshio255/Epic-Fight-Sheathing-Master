@@ -5,6 +5,7 @@
   "gui.epic_fight_sheathing_master.toggle.equip_sheathed": "%s: 装備時に納刀 %s",
   "gui.epic_fight_sheathing_master.murasama_group": "村雨・HF-BLADE",
   "gui.epic_fight_sheathing_master.glove": "グローブ・ナックル",
+  "gui.epic_fight_sheathing_master.greatsword_locked": "Reforge the Sword Edge 導入中は変更できません(その特大剣の鞘は常に背中です)",
   "gui.epic_fight_sheathing_master.greatsword": "特大剣",
   "gui.epic_fight_sheathing_master.exile_blade": "エグザイルブレード(左右共通)",
   "gui.epic_fight_sheathing_master.waist": "腰",

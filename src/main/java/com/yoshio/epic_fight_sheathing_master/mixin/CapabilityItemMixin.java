@@ -17,12 +17,12 @@
 
 package com.yoshio.epic_fight_sheathing_master.mixin;
 
+import com.yoshio.epic_fight_sheathing_master.BattojutsuSkills;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import yesman.epicfight.skill.BattojutsuPassive;
 import yesman.epicfight.skill.Skill;
 import yesman.epicfight.skill.SkillContainer;
 import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
@@ -64,10 +64,10 @@ public abstract class CapabilityItemMixin {
         // see CapabilityItem#changeWeaponInnateSkill's else branch), checked
         // anyway as a defensive assertion.
         if (skill == null
-                && passiveSkillContainer.getSkill() instanceof BattojutsuPassive
+                && BattojutsuSkills.isPassive(passiveSkillContainer.getSkill())
                 && playerpatch.getOriginal() instanceof Player player
                 && hasUchigatanaInHotbar(player)) {
-            // Skip the reset entirely: leave BattojutsuPassive (and its
+            // Skip the reset entirely: leave the katana's passive (and its
             // SHEATH data) attached and untouched, since another katana
             // still exists in the hotbar. Only the *specific instance*
             // reset was suppressed here — behavior when switching back to

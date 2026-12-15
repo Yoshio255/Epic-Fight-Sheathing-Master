@@ -30,7 +30,6 @@ import yesman.epicfight.client.input.EpicFightKeyMappings;
 import yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerPatch;
 import yesman.epicfight.skill.SkillContainer;
 import yesman.epicfight.skill.SkillSlots;
-import yesman.epicfight.skill.weaponinnate.BattojutsuSkill;
 import yesman.epicfight.world.item.UchigatanaItem;
 
 // Manual battojutsu (iaijutsu) trigger: holding the attack key while
@@ -101,7 +100,7 @@ public class BattojutsuTrigger {
 
         SkillContainer weaponInnate = playerPatch.getSkill(SkillSlots.WEAPON_INNATE);
 
-        if (!(weaponInnate.getSkill() instanceof BattojutsuSkill)) {
+        if (!BattojutsuSkills.isDrawSkill(weaponInnate.getSkill())) {
             // Still waiting for the server's sync packet to arrive.
             pendingCastTicksRemaining--;
             return;

@@ -234,6 +234,16 @@ public class Config {
             case "efn.nf_dual_sword" -> efnNfDualSwordAtWaist;
             case "efn.broadblade" -> efnBroadbladeAtWaist;
             case "efn.nf_claw" -> efnNfClawWorn;   // worn item: true = shown
+            // "Reforge the Sword Edge" meshes follow the setting of their category (the same rows as the flat Epic Fight weapons);
+            // a spear has no such setting and is always carried on the back.
+            case "reforge.sword" -> sheatheSwordAtWaist;
+            case "reforge.tachi" -> sheatheTachiAtWaist;
+            case "reforge.longsword" -> sheatheLongswordAtWaist;
+            // the greatsword of Reforge keeps its flat scabbard on the back: the greatsword setting does not apply to it
+            case "reforge.greatsword" -> false;
+            case "reforge.spear" -> false;
+            // the dagger stays where Reforge puts its scabbard (the back): it is too long for a dagger to be carried at the hip
+            case "reforge.dagger" -> false;
             default -> true;
         };
     }

@@ -8,6 +8,7 @@
   "mixins": [
     "CapabilityItemMixin",
     "BattojutsuPassiveMixin",
+    "ExtraBattojutsuPassiveMixin",
     "EfnPassiveSheathOnEquipMixin"
   ],
   "client": [

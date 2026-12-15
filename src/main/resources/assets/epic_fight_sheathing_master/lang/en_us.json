@@ -5,6 +5,7 @@
   "gui.epic_fight_sheathing_master.toggle.equip_sheathed": "%s: sheathed on equip %s",
   "gui.epic_fight_sheathing_master.murasama_group": "Murasama / HF-BLADE",
   "gui.epic_fight_sheathing_master.glove": "Gloves / Knuckles",
+  "gui.epic_fight_sheathing_master.greatsword_locked": "Locked while Reforge the Sword Edge is installed: its greatswords always keep their scabbard on the back",
   "gui.epic_fight_sheathing_master.greatsword": "Greatsword",
   "gui.epic_fight_sheathing_master.exile_blade": "Exile Blade (both sides)",
   "gui.epic_fight_sheathing_master.waist": "Waist",
