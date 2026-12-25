@@ -342,7 +342,7 @@ public final class MeshWeaponIdleRenderer {
             "efn.yamato_dmc_in_sheath", K_YAMATO,
             "efn.yamato_dmc4_in_sheath", K_YAMATO);
     // One item = two bare blades, the left one skinned to Tool_L, each placed on its own. Waist (config):
-    // the usual hip placement, right blade at the right hip, left blade at the left hip. Back: the two cross
+    // the hip placement with each blade's own tuning (both end up at the left hip). Back: the two cross
     // on the back (rearCrossPlacement). Tuning keys: "<key>" / "<key>_back" = right blade, "<key>_l" /
     // "<key>_back_l" = left blade; hitbox tags "<key>" (right) and "<key>_l" (left).
     private static final Set<String> DUAL_BLADE = Set.of("efn.nf_dual_sword");

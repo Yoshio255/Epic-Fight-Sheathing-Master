@@ -197,6 +197,9 @@ public final class SheathAllowlist {
         if (!loaded) reload();
         // A weapon that is a 3D mesh with its own scabbard / back plate ("Reforge the Sword Edge") gets no generic sheath.
         if (FMLEnvironment.dist == Dist.CLIENT && ClientAuto.drawsOwnScabbard(item)) return false;
+        // EpicFight Awaken's weapons bring their own sheath (or none): never a category sheath.
+        ResourceLocation ownId = ForgeRegistries.ITEMS.getKey(item);
+        if (ownId != null && "epicfight_awaken".equals(ownId.getNamespace())) return false;
         // A Fantasy Weapons katana with a sheath of our own: only "sheath_remove" turns it off.
         ResourceLocation fantasyId = ForgeRegistries.ITEMS.getKey(item);
         if (FantasyWeapons.hasSheath(fantasyId)) return isAllowed(item) && !rules.sheath().isRemoved(fantasyId);

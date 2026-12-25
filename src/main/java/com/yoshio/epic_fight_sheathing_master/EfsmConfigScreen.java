@@ -73,7 +73,8 @@ public class EfsmConfigScreen extends Screen {
     private static final List<Tab> ALL_TABS = List.of(
             new Tab("vanilla", List.of("minecraft", "epicfight"), null),
             new Tab("efn", List.of("efn"), "efn"),
-            new Tab("wom", List.of("wom"), "wom"));
+            new Tab("wom", List.of("wom"), "wom"),
+            new Tab("awaken", List.of("epicfight_awaken"), "epicfight_awaken"));
 
     private static String modName(String modId) {
         return net.minecraftforge.fml.ModList.get().getModContainerById(modId)
@@ -225,6 +226,10 @@ public class EfsmConfigScreen extends Screen {
                 addToggleRow(itemName("wom:herrscher"), "carry", () -> Config.womHerrscherAtWaist,
                         Config::setWomHerrscherAtWaist);
             }
+            case "awaken" ->
+                // A bare blade, "carry". The pair (will_of_king, rage_of_flame) always goes into Awaken's sheaths on the back.
+                addToggleRow(itemName("epicfight_awaken:darknight_pursuiters"), "carry", () -> Config.awakenDarknightAtWaist,
+                        Config::setAwakenDarknightAtWaist);
             default -> {
                 // Bow and Greatsword have no separate sheath item — they just
                 // reposition the bare weapon — so they use "carry" instead of

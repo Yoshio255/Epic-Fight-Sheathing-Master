@@ -282,7 +282,88 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
     private static boolean isBackOnlyItem(ItemStack stack) {
         if (stack.isEmpty()) return false;
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        return id != null && BACK_ONLY_ITEMS.contains(id.toString());
+        return id != null && (BACK_ONLY_ITEMS.contains(id.toString()) || isAwakenBlade(stack));
+    }
+
+    // ── EpicFight Awaken (epicfight_awaken) ────────────────────────────────────
+    // The two swords of the pair are always carried on the back, where the mod itself has them: the blade with the Chest transform of its
+    // item skin (Epic Fight's default one for the darknight pursuiters, turned by TuneableOffset to hang like EFN's sculk
+    // twinblades), and for the two swords of the pair the mod's own
+    // sheath ("epicfight_awaken:sheath"), drawn as its renderer draws it while the sword is held. Right side = main hand,
+    // left side = off hand. The darknight pursuiters can be set to the waist instead (first one on the left hip, like the
+    // sculk twinblades' first blade). While held (also when climbing) Epic Fight and the mod's renderer draw everything themselves,
+    // except the darknight pursuiters while climbing (see renderBypassed).
+
+    private static boolean isAwakenDual(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        return id != null && "epicfight_awaken".equals(id.getNamespace())
+                && (id.getPath().equals("will_of_king") || id.getPath().equals("rage_of_flame"));
+    }
+
+    private static boolean isAwakenBlade(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        return isAwakenDual(stack) || id != null && "epicfight_awaken".equals(id.getNamespace())
+                && id.getPath().equals("darknight_pursuiters");
+    }
+
+    private static boolean isAwakenAtWaist(ItemStack stack) {
+        return Config.awakenDarknightAtWaist && isAwakenBlade(stack) && !isAwakenDual(stack);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void renderAwaken(
+            LivingEntityPatch entitypatch, Player player, ItemStack stack, boolean left, PoseStack postStack,
+            MultiBufferSource buffer, int packedLight, OpenMatrix4f[] poses, HumanoidArmature humanoidArmature,
+            OpenMatrix4f chestPose, net.minecraft.client.renderer.entity.ItemRenderer itemRenderer) {
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        RenderItemBase renderer = rendererFor(stack);
+        if (id == null || renderer == null) return;
+
+        // "epicfight_awaken.<item>_back" (left side: "_back_off") moves the blade and its sheath together; "_waist" /
+        // "_waist_off" is the hip position, relative to the Torso.
+        boolean waist = isAwakenAtWaist(stack);
+        OpenMatrix4f chest = new OpenMatrix4f(waist ? poses[humanoidArmature.torso.getId()] : chestPose);
+        chest.mulBack(buildOffsetMatrix("epicfight_awaken." + id.getPath()
+                + (waist ? "_waist" : "_back") + (left ? "_off" : "")));
+
+        int chestId = humanoidArmature.chest.getId();
+        InteractionHand hand = left ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        OpenMatrix4f savedChest = poses[chestId];
+        Joint savedJoint = entitypatch.getParentJointOfHand(hand);
+        poses[chestId] = chest;
+        entitypatch.setParentJointOfHand(hand, humanoidArmature.chest);
+        OpenMatrix4f blade = new OpenMatrix4f(renderer.getCorrectionMatrix(entitypatch, hand, poses));
+        entitypatch.setParentJointOfHand(hand, savedJoint);
+        poses[chestId] = savedChest;
+
+        postStack.pushPose();
+        MathUtils.mulStack(postStack, blade);
+        if (!isAwakenDual(stack)) {
+            SheathCollisionSystem.checkAndPlaySound(player,
+                    "epicfight_awaken." + id.getPath() + (left ? "_off" : ""), postStack);
+        }
+        if (left && !isAwakenDual(stack)) {
+            RenderItemBaseAccessor.getItemInHandRenderer().renderItem(
+                    player, stack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, true, postStack, buffer, packedLight);
+        } else {
+            // the pair's own renderer uses the right-hand display for both hands
+            itemRenderer.renderStatic(stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                    packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
+        }
+        postStack.popPose();
+
+        if (!isAwakenDual(stack)) return;
+        Item sheath = ForgeRegistries.ITEMS.getValue(new ResourceLocation("epicfight_awaken", "sheath"));
+        if (sheath == null || sheath == net.minecraft.world.item.Items.AIR) return;
+        postStack.pushPose();
+        MathUtils.mulStack(postStack, chest);
+        // The sheath model keeps its two places on the back in the "first person" display entries.
+        itemRenderer.renderStatic(new ItemStack(sheath),
+                left ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
+                packedLight, OverlayTexture.NO_OVERLAY, postStack, buffer, null, 0);
+        postStack.popPose();
     }
 
     // Items drawn with a 3D sheath of their own instead of the category's flat tachi sheath. The sheath model is
@@ -930,7 +1011,10 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
 
                     if (!entitypatch.isOffhandItemValid()) {
 
-                        if (MeshWeaponIdleRenderer.tryRender(offhandStack, player, postStack, buffer,
+                        if (isAwakenBlade(offhandStack)) {
+                            renderAwaken(entitypatch, player, offhandStack, true, postStack, buffer, packedLight,
+                                    poses, humanoidArmature, originalChestPose, itemRenderer);
+                        } else if (MeshWeaponIdleRenderer.tryRender(offhandStack, player, postStack, buffer,
                                 packedLight, poses, humanoidArmature, originalChestPose,
                                 () -> computeEfCarryCorrection(humanoidArmature), true, false)) {
                             // EFN 3D mesh weapon (e.g. the Exile Blade) in the off-hand: drawn as a mesh at
@@ -1531,6 +1615,7 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
     //    branch below can only draw the flat item icon via renderStatic.
     private static boolean bypassClimbHandling(RenderItemBase renderer, ItemStack stack) {
         return !SheathAllowlist.isAllowed(stack)
+                || isAwakenBlade(stack)
                 || MeshWeaponIdleRenderer.isAvalonMeshRenderer(renderer);
     }
 
@@ -1588,6 +1673,17 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             RenderItemBase renderer, ItemStack stack, LivingEntityPatch entitypatch,
             InteractionHand hand, OpenMatrix4f[] poses, MultiBufferSource buffer,
             PoseStack postStack, int packedLight, float partialTicks) {
+        // EpicFight Awaken's darknight pursuiters while climbing: where they are when idle (Epic Fight would hang them over the
+        // other shoulder). The pair stays with its own renderer, which puts it in its sheaths.
+        if (isAwakenBlade(stack) && !isAwakenDual(stack)
+                && entitypatch.getArmature() instanceof HumanoidArmature awakenArmature
+                && isChestAlreadyOccupied(entitypatch, awakenArmature)
+                && entitypatch.getOriginal() instanceof Player awakenPlayer) {
+            renderAwaken(entitypatch, awakenPlayer, stack, hand == InteractionHand.OFF_HAND, postStack, buffer,
+                    packedLight, poses, awakenArmature, poses[awakenArmature.chest.getId()],
+                    Minecraft.getInstance().getItemRenderer());
+            return;
+        }
         if (MeshWeaponIdleRenderer.isAvalonMeshRenderer(renderer)) {
             // Held allowlisted mesh weapon while climbing a ladder (Epic Fight has
             // routed the main-hand tool bone to the Chest): stow it like the idle
@@ -3084,6 +3180,19 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
         // slot's rendering.
         int selectedSlot = player.getInventory().selected;
         Map<CapabilityItem.WeaponCategories, Integer> idleRank = new HashMap<>();
+        // EpicFight Awaken's two places on the back and two at the hips ([0] = main-hand side, [1] = off-hand side): taken by
+        // a held sword of the pair (its sheath is there even while it is in the hand), by a held one that is carried
+        // while climbing, or by an off-hand one that Epic Fight does not draw.
+        boolean climbing = isChestAlreadyOccupied(entitypatch, humanoidArmature);
+        ItemStack mainHeld = player.getMainHandItem();
+        ItemStack offHeld = player.getOffhandItem();
+        boolean offCarried = climbing || !entitypatch.isOffhandItemValid();
+        boolean[] awakenBackFree = {
+                !(isAwakenBlade(mainHeld) && (isAwakenDual(mainHeld) || climbing && !isAwakenAtWaist(mainHeld))),
+                !(isAwakenBlade(offHeld) && (isAwakenDual(offHeld) || offCarried && !isAwakenAtWaist(offHeld)))};
+        boolean[] awakenWaistFree = {
+                !(isAwakenAtWaist(mainHeld) && climbing),
+                !(isAwakenAtWaist(offHeld) && offCarried)};
         try {
             for (int idleSlot : Config.getIdleSlots()) {
                 ItemStack idleStack = player.getInventory().getItem(idleSlot);
@@ -3094,6 +3203,17 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
 
                 // Collision state is kept per slot, so several weapons of one kind don't share it.
                 SheathCollisionSystem.instanceSlot = idleSlot;
+
+                if (isAwakenBlade(idleStack)) {
+                    boolean[] free = isAwakenAtWaist(idleStack) ? awakenWaistFree : awakenBackFree;
+                    if (idleSlot != selectedSlot && (free[0] || free[1])) {
+                        boolean left = !free[0];
+                        free[left ? 1 : 0] = false;
+                        renderAwaken(entitypatch, player, idleStack, left, postStack, buffer, packedLight, poses,
+                                humanoidArmature, originalChestPose, itemRenderer);
+                    }
+                    continue;
+                }
 
                 // Resolve weapon category via Epic Fight's capability system.
                 // getItemStackCapability never returns null (falls back to CapabilityItem.EMPTY).

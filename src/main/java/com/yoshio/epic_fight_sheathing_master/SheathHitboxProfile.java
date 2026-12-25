@@ -162,6 +162,11 @@ public class SheathHitboxProfile {
         for (String tag : new String[]{"efn.nf_dual_sword", "efn.nf_dual_sword_l"}) {
             REGISTRY.put(tag, new SheathHitboxProfile(0.08f, 0.08f, 0.08f, 0f, 0.1f, -0.3f, 0f, 0.09f, -0.2f, 5));
         }
+        // EpicFight Awaken's darknight pursuiters (own tag per side), in the item-local frame: the same boxes as the sculk
+        // twinblades (half size 0.08, 5 of them) spread along its blade, computed from its OBJ model. Untuned.
+        for (String tag : new String[]{"epicfight_awaken.darknight_pursuiters", "epicfight_awaken.darknight_pursuiters_off"}) {
+            REGISTRY.put(tag, new SheathHitboxProfile(0.08f, 0.08f, 0.08f, 0f, 0.2f, 0.025f, 0f, 0.213f, 0.012f, 5));
+        }
         // broadblade: Tool_R frame; the blade from z -0.4 to the tip at z -1.85, the grip behind it up to z ~+0.2
         // (the swaying cord beyond that, to z +0.89, is not covered), axis at y ~0.15. Cubes (the boxes do not
         // rotate with the weapon), half size 0.1, 0.3 apart, 6 boxes from the grip. Untuned.

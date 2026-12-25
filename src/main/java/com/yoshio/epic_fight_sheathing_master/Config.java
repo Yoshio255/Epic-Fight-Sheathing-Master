@@ -110,7 +110,7 @@ public class Config {
 
     private static final ForgeConfigSpec.BooleanValue EFN_NF_DUAL_SWORD_AT_WAIST_ENTRY =
             BUILDER.comment("Whether to carry the EFN Ancient Sculk Twinblades (both blades) at the waist (true) or crossed on the back (false).",
-                            "true  = waist position, one blade at each hip, Torso bone (default)",
+                            "true  = waist position, both blades at the left hip, Torso bone (default)",
                             "false = back position, the two blades crossed, Chest bone")
                    .define("efnNfDualSwordAtWaist", true);
 
@@ -153,6 +153,12 @@ public class Config {
                             "true  = waist position, Torso bone (default)",
                             "false = back position, Chest bone")
                    .define("womHerrscherAtWaist", true);
+
+    private static final ForgeConfigSpec.BooleanValue AWAKEN_DARKNIGHT_AT_WAIST_ENTRY =
+            BUILDER.comment("Whether to carry the EpicFight Awaken darknight pursuiters at the waist (true) or on the back (false).",
+                            "true  = waist position, Torso bone, like the EFN sculk twinblades",
+                            "false = back position, Chest bone (default)")
+                   .define("awakenDarknightAtWaist", false);
 
     private static final ForgeConfigSpec.BooleanValue WOM_SATSUJIN_AT_WAIST_ENTRY =
             BUILDER.comment("Whether to carry the Weapons of Miracles Satsujin at the waist (true) or on the back (false).",
@@ -214,6 +220,7 @@ public class Config {
     /** Weapons of Miracles Hollow Longsword: waist (true) / back (false). */
     public static boolean womHollowLongswordAtWaist = false;
     public static boolean womHerrscherAtWaist = true;
+    public static boolean awakenDarknightAtWaist = false;
     public static boolean womSatsujinAtWaist = true;
     /** On/off of the worn display of the wild claws (default off). Reuses the "at waist" flag plumbing: true = shown. */
     public static boolean efnNfClawWorn = false;
@@ -302,6 +309,12 @@ public class Config {
         womHerrscherAtWaist = value;
     }
 
+    public static void setAwakenDarknightAtWaist(boolean value) {
+        AWAKEN_DARKNIGHT_AT_WAIST_ENTRY.set(value);
+        AWAKEN_DARKNIGHT_AT_WAIST_ENTRY.save();
+        awakenDarknightAtWaist = value;
+    }
+
     public static void setWomEvilTachiAtWaist(boolean value) {
         WOM_EVIL_TACHI_AT_WAIST_ENTRY.set(value);
         WOM_EVIL_TACHI_AT_WAIST_ENTRY.save();
@@ -356,6 +369,7 @@ public class Config {
         womHollowLongswordAtWaist = WOM_HOLLOW_LONGSWORD_AT_WAIST_ENTRY.get();
         womHerrscherAtWaist = WOM_HERRSCHER_AT_WAIST_ENTRY.get();
         womSatsujinAtWaist = WOM_SATSUJIN_AT_WAIST_ENTRY.get();
+        awakenDarknightAtWaist = AWAKEN_DARKNIGHT_AT_WAIST_ENTRY.get();
         fistGlovesWorn = FIST_GLOVES_WORN_ENTRY.get();
         efnMurasamaSheathOnEquip = EFN_MURASAMA_SHEATH_ON_EQUIP_ENTRY.get();
         autoAllowMode = AUTO_ALLOW_MODE_ENTRY.get();

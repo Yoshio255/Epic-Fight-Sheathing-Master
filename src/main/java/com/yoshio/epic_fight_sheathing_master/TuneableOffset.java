@@ -292,16 +292,17 @@ public class TuneableOffset {
                 -0.6f, 0.05f, 0.0f,
                 320.0f, 0.0f, 180.0f
         ));
-        // nf_dual_sword (Ancient Sculk Twinblades): one item, two bare blades. Waist (usual hip placement, right
-        // blade at the right hip) = "efn.nf_dual_sword" / left blade "_l". Back (the two cross on the back,
+        // nf_dual_sword (Ancient Sculk Twinblades): one item, two bare blades. Waist (both blades at the left hip,
+        // the left-hand one with its hilt higher and its blade steeper) = "efn.nf_dual_sword" / left blade "_l".
+        // Back (the two cross on the back,
         // MeshWeaponIdleRenderer.rearCrossPlacement) = "_back" / left blade "_back_l". Tuned in game.
         REGISTRY.put("efn.nf_dual_sword", new TuneableOffset(
                 -0.65f, 0.0f, -0.3f,
                 35.0f, 0.0f, 180.0f
         ));
         REGISTRY.put("efn.nf_dual_sword_l", new TuneableOffset(
-                0.65f, 0.0f, -0.3f,
-                35.0f, 0.0f, 180.0f
+                -0.01f, 0.13f, -0.21f,
+                20.7f, 0.0f, 180.0f
         ));
         // Back: the blades are cross-drawn (each on the opposite side). Tuned in game (the two blades differ:
         // the left one is flipped over, rotZ 180).
@@ -851,6 +852,22 @@ public class TuneableOffset {
         REGISTRY.put("fantasy_weapons.weapon_sharp_curved_sword_waist", new TuneableOffset(0.0f, -0.2f, 0.0f, 0.0f, 0.0f, 0.0f));
         REGISTRY.put("fantasy_weapons.weapon_desert_wind_waist", new TuneableOffset(0.0f, -0.2f, 0.0f, 0.0f, 0.0f, 0.0f));
         REGISTRY.put("fantasy_weapons.weapon_infected_sharp_curved_sword_waist", new TuneableOffset(0.0f, -0.2f, 0.0f, 0.0f, 0.0f, 0.0f));
+        // The darknight pursuiters are carried like EFN's sculk twinblades instead (the hilt over the left shoulder, the blade
+        // down to the right, along the right-hand twinblade): computed from both models. The second one (the left side) lies along
+        // the left-hand twinblade, a little further from the back than the first.
+        // Waist (Torso frame): laid where the sculk twinblades' blades are at the hips, the first one on the left hip.
+        // The second ("_off") is also on the left one, steeper (tuned in game; the left twinblade was moved with it).
+        // rotY is +-90, so rotX and rotZ turn about the same axis here.
+        REGISTRY.put("epicfight_awaken.darknight_pursuiters_waist", new TuneableOffset(-0.16f, -0.22f, 0.22f, -106.6f, -90.0f, 0.0f));
+        REGISTRY.put("epicfight_awaken.darknight_pursuiters_waist_off", new TuneableOffset(-0.50f, -0.23f, 0.21f, -92.0f, 90.0f, 0.0f));
+        REGISTRY.put("epicfight_awaken.darknight_pursuiters_back", new TuneableOffset(-0.09f, 0.03f, 0.30f, 0.0f, 180.0f, 10.0f));
+        REGISTRY.put("epicfight_awaken.darknight_pursuiters_back_off", new TuneableOffset(-0.06f, 0.09f, 0.07f, 0.0f, 0.0f, 9.6f));
+        // EpicFight Awaken: on top of the mod's own back position; blade and sheath together ("_back_off": the left side).
+        for (String id : new String[]{"will_of_king", "rage_of_flame"}) {
+            for (String suffix : new String[]{"_back", "_back_off"}) {
+                REGISTRY.put("epicfight_awaken." + id + suffix, new TuneableOffset(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+            }
+        }
         REGISTRY.put("wom.satsujin_back", new TuneableOffset(
                  0.0f,     // tx
                  0.25f,    // ty

@@ -51,6 +51,7 @@ Minecraft 1.20.1 / Forge の Epic Fight(20.14.17)アドオン。持っていな�
 - Fantasy Weapons は `FantasyWeapons.java` の表(日本語名で分類: 短剣と刀は腰(太ももには長すぎる)、普通のレイピア、エストック、曲剣も左腰(`WAIST_SWORDS`。鍔の位置は `WAIST_SLIDE` で合わせる。肉の饗宴者の刺剣は背中)、脇差は打刀の位置に角度を変えて差す(二本差し。打刀の場所の競合には数えない)、背中の長い武器は `BACK_LIFT` で持ち手側へずらして地面を避ける(レディ・マリアの刃は刀でも背中)、他は全部背中。薙刀は背中。腰と背中の設定は効かせない)が、他の MOD の割り当てより優先。持ち運ぶ位置の行列はバニラの剣の描画から取る(`carryRenderer`)。背中はバニラの剣と表示設定が同じなのでそのまま、刀は EF の太刀との差を `alignModel` で打ち消す。短剣を縮める `dagger*.scale` は `epicfight:` の短剣だけに効かせる。専用の鞘(`FANTASY_SHEATHS`)は刀、騎士の大剣・失地騎士の大剣、刺剣 3 本、曲剣 3 本、短剣 4 本、直剣 12 本、ラーナの踊り子の刃(波打った刃に沿う鞘)にある(蛮族シリーズと感染している武器は鞘なしと決まっている)。刀以外は剣の分類なので `renderSwordSheaths` → `renderSwordSheathOf` が刀身と同じ場所(持ち上げも同じ)に描く。絵は `tools/make_katana_sheath.js`(利用者が PNG に手で描き足すことがあるので、作り直す前に差分を取る)。**鞘の形は、持った時の絵 `weapon_<id>_large.png`(32 か 48 px)から取る。`_large` の無い 16 px の絵は持ち物欄用で、そのまま持つのは短剣と脇差だけ。**アドオン Epic Fight | Fantasy Weapons EpicFied の有無に頼らない(そちらは対応の対象ではなく、入っていても動けばよい)。
 - **左手の対応は、大きいものと槍などの長柄以外は全部やる(利用者の方針)。** 剣の分類は `sword_offhand`(右腰)。**太刀と打刀は左右反転しない**(2本目は腰と背中の設定と逆の位置に出る実装を利用者が気に入っている)。左手の太刀・打刀は**設定と逆の位置**に刀身と鞘を出す(右手のものと重ならないように。`renderOffhandKatana` が `katanaSettingTurned` を立て、`katanaSetting` が腰と背中を入れ替える)。**Fantasy Weapons の刀だけは例外で、2本目(左手も)は右側に左右反転**(`isMirroredFantasyKatana`)。脇差は 右手(持っている間の鞘)が右腰(`renderRightHandWakizashi`)、左手と未所持が左腰(二本差し)。右腰は `drawMirrored`(`MirroredBufferSource` で面の向きを直す)。
 - 左手の大剣(Epic Fight の大剣の分類)は、`renderOffhandGreatsword` が右手側の表示を胸(腰なら Torso)の左右で鏡写しにする。位置の調整値は右と共通で、`<item>_back_off` / `_waist_off` があれば上に重なる。
+- EpicFight Awaken(`epicfight_awaken`、All Rights Reserved)の 3 本は `renderAwakenOnBack`: 刃は item_skins の Chest 変換(暗夜の逐猟者は EF の既定)、二刀(`will_of_king`、`rage_of_flame`)は本体の `sheath` を本体の描画と同じく Chest に first person の表示で描く。右 = 利き手、左 = 反対の手。持っている間(はしご中も)は本体の描画に任せる。暗夜の逐猟者だけは、利用者の指定で EFN の古代スカルクの双刃と同じ背負い方(左肩に柄、右下へ刃。1本目は双刃の右手側の刃、2本目は左手側の刃の線に合わせて計算)にしていて、はしご中も `renderBypassed` で同じ位置に描く。調整キーは `epicfight_awaken.<id>_back` / `_back_off`(刃と鞘が一緒に動く)。暗夜の逐猟者だけは設定の Awaken タブで腰にできる(`awakenDarknightAtWaist`、既定は背中。双刃の腰の位置に合わせた `_waist` / `_waist_off`、Torso 基準。当たり判定は `epicfight_awaken.darknight_pursuiters` / `_off`)。`blood_blade` は名前もレシピも無い未完成品なので対象外。
 - 武器の種類は `weaponCategoryOf`(mixin)で決める。WoM や Resurrection の一部は、Epic Fight の種類に読み替えている。
 - Epic Fight は、はしご中などに持ち武器の骨を Chest に移す(`isChestAlreadyOccupied`)。そのときは持っている武器も納刀表示にする。
 - 新しいメッシュ武器は `MeshWeaponIdleRenderer.TUNING_KEYS` に加え、`SheathAllowlist` の一覧と合わせる。
@@ -106,6 +107,7 @@ Minecraft 1.20.1 / Forge の Epic Fight(20.14.17)アドオン。持っていな�
 ## 未確認の項目(2026-12-25 時点、1.4)
 
 - Fantasy Weapons の表示全般(利用者が試して調整した所はある。Claude は見ていない)。特に、曲剣と刺剣の `ty` -0.2、後から足した鞘、左手の右腰、脇差の左右、2本目の刀の左右反転。
+- EpicFight Awaken の表示(利用者が試して、暗夜の逐猟者の腰の2本目を調整した。他は数値で確かめただけ)。合わせて動かした双刃の左の刃(腰)も未確認。
 - 鞘を作っていない形の特殊な剣(風の崇拝者の剣、霧の守り人の短剣、幻影の針、火山の炎、レディ・マリアの刃)は、頼まれたら作る。
 
 - 持っている間の Reforge の鞘が、設定と調整値に従うか。

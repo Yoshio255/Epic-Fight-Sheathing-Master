@@ -28,6 +28,12 @@ None of these is required. Their weapons are also shown on your body when the mo
 
 The mod declares them as optional dependencies without a version limit, so use whichever version you like — at your own risk.
 
+### EpicFight Awaken
+
+The weapons of **EpicFight Awaken** are shown on the back. The two swords of its pair go into Awaken's own sheaths.
+
+The darknight pursuiters can be switched between waist and back on the Awaken tab of the settings (back by default).
+
 ### Fantasy Weapons
 
 The weapons of **Fantasy Weapons** are shown on your body too.
