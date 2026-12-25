@@ -28,6 +28,14 @@ None of these is required. Their weapons are also shown on your body when the mo
 
 The mod declares them as optional dependencies without a version limit, so use whichever version you like — at your own risk.
 
+### Fantasy Weapons
+
+The weapons of **Fantasy Weapons** are shown on your body too.
+
+- Katanas, the wakizashi, daggers, two of the thrusting swords and the curved swords are at the waist, everything else is on the back. The *waist / back* switches of the config screen do not apply to them.
+- Katanas, the wakizashi, thrusting swords, curved swords, daggers, straight swords and a few others have their own sheath. The savage and infected weapons, most greatswords and the polearms have none.
+- The wakizashi is worn at the left hip together with a katana (as a pair), and moves to the right hip while held in the right hand.
+
 ## Installation
 
 Put the jar in your `mods` folder (together with Epic Fight).

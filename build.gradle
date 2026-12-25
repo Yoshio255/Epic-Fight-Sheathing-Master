@@ -192,11 +192,27 @@ dependencies {
 
     // Weapons of Miracles (wom), DEV-ONLY, to test the optional support for its weapons in runClient.
     // runtimeOnly: this mod never references its classes at compile time, and it is not bundled into our jar.
-    runtimeOnly fg.deobf("blank:WeaponsOfMiracles:2.0.15-mc1.20.1-forge")
+    runtimeOnly fg.deobf("blank:WeaponsOfMiracles:2.0.171-mc1.20.1-forge")
 
     // EpicFight-Resurrection (cdmoveset), DEV-ONLY, to test the optional support for its weapons in runClient.
     // runtimeOnly: this mod never references its classes, and it is not bundled into our jar.
     runtimeOnly fg.deobf("blank:EpicFight-Resurrection-forge1.20.1:0.20.12.2")
+
+    // EpicFight Awaken (epicfight_awaken) and its required dependency Combat Evolution (combat_evolution), DEV-ONLY:
+    // the base the Fantasy Weapons / Epicfied add-ons need in runClient. runtimeOnly, never referenced, not bundled.
+    runtimeOnly fg.deobf("blank:epicfight_awaken:1.2.8-forge-1.20.1")
+    runtimeOnly fg.deobf("blank:CombatEvolution:2.3.8.1-Forge-1.20.1")
+
+    // Fantasy Weapons (its items are carried by this mod), DEV-ONLY, runtimeOnly. The addon Fantasy Weapons EpicFied is not a
+    // target and is left out. Extended Datapacks (EDP) and its libraries SL Library, SLM: Epic Fight, SLM: Shader are needed
+    // by Epicfied Core below.
+    runtimeOnly fg.deobf("blank:fantasy-weapons:1.0-1.20.1-forge")
+    runtimeOnly fg.deobf("blank:EF-ExtendedDatapacks:2.5.6-1.20.1-Forge")
+    runtimeOnly fg.deobf("blank:SL-Library:PRE-2.0-1.20.1-Forge")
+    runtimeOnly fg.deobf("blank:SLM-EpicFight:1.4.1-1.20.1-Forge")
+    runtimeOnly fg.deobf("blank:SLM-Shaders:3.0.1-1.20.1-Forge")
+    // Epicfied Core (s_epicfied_core: animation library and custom skills of the same author). Needs WoM 2.0.17 or newer.
+    runtimeOnly fg.deobf("blank:SEpicfied-Core:1.5")
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 

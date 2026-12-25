@@ -78,6 +78,105 @@ public class Epic_fight_sheathing_master {
     public static final RegistryObject<Item> SWORD_SHEATH = ITEMS.register("sword_sheath",
             () -> new Item(new Item.Properties()));
 
+    // Display-only sheath of Fantasy Weapons' wakizashi (tools/make_wakizashi_sheath.js), drawn by
+    // PatchedItemInHandLayerMixin where the blade is. Never placed in an inventory slot by normal gameplay.
+    public static final RegistryObject<Item> WAKIZASHI_SHEATH = ITEMS.register("wakizashi_sheath",
+            () -> new Item(new Item.Properties()));
+
+    // Display-only sheaths of Fantasy Weapons' katanas, two of its greatswords, its rapiers, curved swords, daggers and straight swords (tools/make_katana_sheath.js), drawn by PatchedItemInHandLayerMixin
+    // (ownSheathItem) where the blade is. Key: the id of the blade. Never placed in an inventory slot by normal gameplay.
+    public static final RegistryObject<Item> NAGAKIBA_SHEATH = ITEMS.register("nagakiba_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> RIVERS_OF_BLOOD_SHEATH = ITEMS.register("rivers_of_blood_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GREAT_KATANA_SHEATH = ITEMS.register("great_katana_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BLACK_KATANA_SHEATH = ITEMS.register("black_katana_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> RONIN_KATANA_SHEATH = ITEMS.register("ronin_katana_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> KNIGHT_GREATSWORD_SHEATH = ITEMS.register("knight_greatsword_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BANISHED_KNIGHT_GREATSWORD_SHEATH =
+            ITEMS.register("banished_knight_greatsword_sheath", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GENERIC_RAPIER_SHEATH = ITEMS.register("generic_rapier_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ESTOC_SHEATH = ITEMS.register("estoc_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> FEASTER_RAPIER_SHEATH = ITEMS.register("flesh_of_the_feaster_rapier_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DARK_LORD_SWORD_SHEATH = ITEMS.register("dark_lord_sword_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SHARP_CURVED_SWORD_SHEATH = ITEMS.register("sharp_curved_sword_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DESERT_WIND_SHEATH = ITEMS.register("desert_wind_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> THIEF_DAGGER_SHEATH = ITEMS.register("thief_dagger_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> OLD_DAGGER_SHEATH = ITEMS.register("old_dagger_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MISERICORDE_SHEATH = ITEMS.register("misericorde_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> EVENING_GHOST_DAGGER_SHEATH = ITEMS.register("evening_ghost_dagger_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> FATES_BEACON_SHEATH = ITEMS.register("fates_beacon_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> WANDERING_WIZARD_SWORD_SHEATH = ITEMS.register("wandering_wizard_sword_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> CURSED_BLADE_SHEATH = ITEMS.register("cursed_blade_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> KINGSLAYER_SHEATH = ITEMS.register("kingslayer_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> OLD_BLADE_SHEATH = ITEMS.register("old_blade_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> OLD_BROADSWORD_SHEATH = ITEMS.register("old_broadsword_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SHARP_SWORD_SHEATH = ITEMS.register("sharp_sword_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> FOG_GUARD_SWORD_SHEATH = ITEMS.register("fog_guard_sword_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DARK_COVER_SWORD_SHEATH = ITEMS.register("dark_cover_sword_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DEAD_GLADIATOR_SWORD_SHEATH = ITEMS.register("dead_gladiator_sword_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> REDEEMER_SWORD_SHEATH = ITEMS.register("redeemer_sword_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SILVER_KNIGHT_SWORD_SHEATH = ITEMS.register("silver_knight_sword_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> DANCING_BLADE_OF_RANAH_SHEATH = ITEMS.register("dancing_blade_of_ranah_sheath",
+            () -> new Item(new Item.Properties()));
+    public static final java.util.Map<String, RegistryObject<Item>> FANTASY_SHEATHS = java.util.Map.ofEntries(
+            java.util.Map.entry("fantasy_weapons:weapon_nagakiba", NAGAKIBA_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_rivers_of_blood", RIVERS_OF_BLOOD_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_great_katana", GREAT_KATANA_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_black_katana", BLACK_KATANA_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_ronin_katana", RONIN_KATANA_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_knight_greatsword", KNIGHT_GREATSWORD_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_banished_knight_greatsword", BANISHED_KNIGHT_GREATSWORD_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_generic_rapier", GENERIC_RAPIER_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_estoc", ESTOC_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_flesh_of_the_feaster_rapier", FEASTER_RAPIER_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_dark_lord_sword", DARK_LORD_SWORD_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_sharp_curved_sword", SHARP_CURVED_SWORD_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_desert_wind", DESERT_WIND_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_dancing_blade_of_ranah", DANCING_BLADE_OF_RANAH_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_thief_dagger", THIEF_DAGGER_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_old_dagger", OLD_DAGGER_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_misericorde", MISERICORDE_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_evening_ghost_dagger", EVENING_GHOST_DAGGER_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_fates_beacon", FATES_BEACON_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_wandering_wizard_sword", WANDERING_WIZARD_SWORD_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_cursed_blade", CURSED_BLADE_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_kingslayer", KINGSLAYER_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_old_blade", OLD_BLADE_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_old_broadsword", OLD_BROADSWORD_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_sharp_sword", SHARP_SWORD_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_fog_guard_sword", FOG_GUARD_SWORD_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_dark_cover_sword", DARK_COVER_SWORD_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_dead_gladiator_sword", DEAD_GLADIATOR_SWORD_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_redeemer_sword", REDEEMER_SWORD_SHEATH),
+            java.util.Map.entry("fantasy_weapons:weapon_silver_knight_sword", SILVER_KNIGHT_SWORD_SHEATH));
+
     // Display-only item for the longsword's waist/back sheath, same pattern
     // as SWORD_SHEATH. Never placed in an inventory slot by normal gameplay.
     public static final RegistryObject<Item> LONGSWORD_SHEATH = ITEMS.register("longsword_sheath",

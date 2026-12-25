@@ -94,10 +94,17 @@ public final class SheathAllowlist {
     // draw in 3D. Keep in sync with MeshWeaponIdleRenderer#TUNING_KEYS (not
     // referenced from here: that class is client-only). Deliberately NOT
     // "efn:*" — other EFN mesh weapons would otherwise show as flat icons.
-    private static final Set<String> DEFAULT_BODY_ITEMS = Set.of("efn:air_tachi", "efn:co_tachi", "efn:sword_of_pioneer", "efn:ruinsgreatsword",
+    private static final Set<String> DEFAULT_BODY_ITEMS = withFantasyWeapons(Set.of("efn:air_tachi", "efn:co_tachi", "efn:sword_of_pioneer", "efn:ruinsgreatsword",
             "efn:nf_shortsword", "efn:nf_shortsword_2", "efn:meen_spear", "efn:crescent_moon", "efn:thornwheel", "efn:crimson_moon",
             "efn:exsiliumgladius", "efn:fire_exsiliumgladius", "efn:nf_dual_sword", "efn:broadblade",
-            "efn:hf_murasama", "efn:hf_blade", "efn:yamato_dmc_in_sheath", "efn:yamato_dmc4_in_sheath", "efn:kusabimaru", "efn:nf_claw");
+            "efn:hf_murasama", "efn:hf_blade", "efn:yamato_dmc_in_sheath", "efn:yamato_dmc4_in_sheath", "efn:kusabimaru", "efn:nf_claw"));
+
+    // ... and the weapons of Fantasy Weapons (body only, no sheath).
+    private static Set<String> withFantasyWeapons(Set<String> items) {
+        Set<String> all = new HashSet<>(items);
+        all.addAll(FantasyWeapons.ids());
+        return Set.copyOf(all);
+    }
     // Sheath list: only wom:evil_tachi, wom:hollow_longsword and wom:satsujin by default (they are drawn with their own 3D sheath,
     // see the mixin's ownSheathItem). The generic category sheaths (sword, longsword, dagger, ...) must NOT appear on
     // EFN weapons; the box sheath that MeshWeaponIdleRenderer draws itself is governed by isOwnSheathAllowed instead.
@@ -190,6 +197,9 @@ public final class SheathAllowlist {
         if (!loaded) reload();
         // A weapon that is a 3D mesh with its own scabbard / back plate ("Reforge the Sword Edge") gets no generic sheath.
         if (FMLEnvironment.dist == Dist.CLIENT && ClientAuto.drawsOwnScabbard(item)) return false;
+        // A Fantasy Weapons katana with a sheath of our own: only "sheath_remove" turns it off.
+        ResourceLocation fantasyId = ForgeRegistries.ITEMS.getKey(item);
+        if (FantasyWeapons.hasSheath(fantasyId)) return isAllowed(item) && !rules.sheath().isRemoved(fantasyId);
         return isAllowed(item) && lookup(item, sheathCache, false);
     }
 

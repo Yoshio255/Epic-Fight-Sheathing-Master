@@ -836,6 +836,21 @@ public class TuneableOffset {
         // Satsujin (UCHIGATANA category, drawn by renderSatsujin; waist by default, its own switch womSatsujinAtWaist): the waist
         // nudge sits on top of Epic Fight's "uchigatana" waist position, the sheath nudge is relative to the blade (the
         // scabbard is turned and lifted to fit the blade, see renderSatsujin); "wom.satsujin_back" is in the zero loop above.
+        // Fantasy Weapons' Hand of Malenia: on top of the uchigatana's waist position, about its guard (see renderHandOfMalenia).
+        REGISTRY.put("fantasy_weapons.weapon_hand_of_malenia_waist", new TuneableOffset(0.0f, 0.0f, 0.0f, 18.0f, 0.0f, 0.0f));
+        // Fantasy Weapons' wakizashi, about the guard of the uchigatana (see renderWakizashi): tx out from the body, rotX the
+        // angle against the uchigatana.
+        REGISTRY.put("fantasy_weapons.weapon_wakizashi_waist", new TuneableOffset(-0.01f, -0.07f, 0.0f, 40.0f, 0.0f, -10.0f));
+        // Fantasy Weapons' Lady Maria blade: a nudge on top of its back position, tuned in game (+ty is down the back).
+        REGISTRY.put("fantasy_weapons.weapon_lady_maria_blade_back", new TuneableOffset(0.0f, 0.4f, 0.0f, 0.0f, 0.0f, 0.0f));
+        // Fantasy Weapons' rapier and estoc at the left hip, on top of the sword's waist position. Zero until tuned.
+        REGISTRY.put("fantasy_weapons.weapon_generic_rapier_waist", new TuneableOffset(0.0f, -0.2f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.put("fantasy_weapons.weapon_estoc_waist", new TuneableOffset(0.0f, -0.2f, 0.0f, 0.0f, 0.0f, 0.0f));
+        // The curved swords likewise. The dark lord's sword is long: levelled a little so that its tip stays off the ground.
+        REGISTRY.put("fantasy_weapons.weapon_dark_lord_sword_waist", new TuneableOffset(0.0f, -0.2f, 0.0f, 8.0f, 0.0f, 0.0f));
+        REGISTRY.put("fantasy_weapons.weapon_sharp_curved_sword_waist", new TuneableOffset(0.0f, -0.2f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.put("fantasy_weapons.weapon_desert_wind_waist", new TuneableOffset(0.0f, -0.2f, 0.0f, 0.0f, 0.0f, 0.0f));
+        REGISTRY.put("fantasy_weapons.weapon_infected_sharp_curved_sword_waist", new TuneableOffset(0.0f, -0.2f, 0.0f, 0.0f, 0.0f, 0.0f));
         REGISTRY.put("wom.satsujin_back", new TuneableOffset(
                  0.0f,     // tx
                  0.25f,    // ty

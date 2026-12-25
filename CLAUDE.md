@@ -38,11 +38,19 @@ Minecraft 1.20.1 / Forge の Epic Fight(20.14.17)アドオン。持っていな�
 | `BattojutsuTrigger`、`BattojutsuSkills`、`mixin/CapabilityItemMixin`、`mixin/*BattojutsuPassiveMixin` | 打刀: 攻撃キーを押したまま持ち替えると抜刀術。納刀状態はホットバー内で保持 |
 | `EfnSheathOnEquip` | EFN の Murasama / HF-BLADE を納刀状態で持つ(設定、既定は無効。サーバー側の処理) |
 | `HeldWeaponSmoke` | WoM の Evil Tachi を別の場所に描くとき、手元の煙を消す |
+| `FantasyWeapons` | Fantasy Weapons の武器の分類、腰か背中か、位置の合わせ込み |
+| `MirroredBufferSource` | 左右反転して描くとき、面の向きを直す |
 
 `tools/*.js` は、同梱の鞘モデル(OBJ)を作るスクリプト。
+`make_wakizashi_sheath.js` と `make_katana_sheath.js` は、Fantasy Weapons の鞘(平らなアイテム、自作の絵)を作る。後者は刀の絵から鞘の形を取る(例: 長牙)。鞘は `Epic_fight_sheathing_master.FANTASY_SHEATHS`(刀の id → 鞘)に登録し、`ownSheathItem` が拾う。
+利用者は形だけを画像で直してくることがある。形は `SHAPED`(鞘口。色はスクリプトが塗る)に、色まで決めた点は `DRAWN` に入れる。金具の色は元の色のまま(見分けやすくする色ずらしは、利用者の希望で戻した)。
+利用者向けの README(2つ)にも Fantasy Weapons の節がある。腰と背中の割り当てや鞘の範囲を変えたら直す。
 
 ## 表示の仕組みの要点
 
+- Fantasy Weapons は `FantasyWeapons.java` の表(日本語名で分類: 短剣と刀は腰(太ももには長すぎる)、普通のレイピア、エストック、曲剣も左腰(`WAIST_SWORDS`。鍔の位置は `WAIST_SLIDE` で合わせる。肉の饗宴者の刺剣は背中)、脇差は打刀の位置に角度を変えて差す(二本差し。打刀の場所の競合には数えない)、背中の長い武器は `BACK_LIFT` で持ち手側へずらして地面を避ける(レディ・マリアの刃は刀でも背中)、他は全部背中。薙刀は背中。腰と背中の設定は効かせない)が、他の MOD の割り当てより優先。持ち運ぶ位置の行列はバニラの剣の描画から取る(`carryRenderer`)。背中はバニラの剣と表示設定が同じなのでそのまま、刀は EF の太刀との差を `alignModel` で打ち消す。短剣を縮める `dagger*.scale` は `epicfight:` の短剣だけに効かせる。専用の鞘(`FANTASY_SHEATHS`)は刀、騎士の大剣・失地騎士の大剣、刺剣 3 本、曲剣 3 本、短剣 4 本、直剣 12 本、ラーナの踊り子の刃(波打った刃に沿う鞘)にある(蛮族シリーズと感染している武器は鞘なしと決まっている)。刀以外は剣の分類なので `renderSwordSheaths` → `renderSwordSheathOf` が刀身と同じ場所(持ち上げも同じ)に描く。絵は `tools/make_katana_sheath.js`(利用者が PNG に手で描き足すことがあるので、作り直す前に差分を取る)。**鞘の形は、持った時の絵 `weapon_<id>_large.png`(32 か 48 px)から取る。`_large` の無い 16 px の絵は持ち物欄用で、そのまま持つのは短剣と脇差だけ。**アドオン Epic Fight | Fantasy Weapons EpicFied の有無に頼らない(そちらは対応の対象ではなく、入っていても動けばよい)。
+- **左手の対応は、大きいものと槍などの長柄以外は全部やる(利用者の方針)。** 剣の分類は `sword_offhand`(右腰)。**太刀と打刀は左右反転しない**(2本目は腰と背中の設定と逆の位置に出る実装を利用者が気に入っている)。左手の太刀・打刀は**設定と逆の位置**に刀身と鞘を出す(右手のものと重ならないように。`renderOffhandKatana` が `katanaSettingTurned` を立て、`katanaSetting` が腰と背中を入れ替える)。**Fantasy Weapons の刀だけは例外で、2本目(左手も)は右側に左右反転**(`isMirroredFantasyKatana`)。脇差は 右手(持っている間の鞘)が右腰(`renderRightHandWakizashi`)、左手と未所持が左腰(二本差し)。右腰は `drawMirrored`(`MirroredBufferSource` で面の向きを直す)。
+- 左手の大剣(Epic Fight の大剣の分類)は、`renderOffhandGreatsword` が右手側の表示を胸(腰なら Torso)の左右で鏡写しにする。位置の調整値は右と共通で、`<item>_back_off` / `_waist_off` があれば上に重なる。
 - 武器の種類は `weaponCategoryOf`(mixin)で決める。WoM や Resurrection の一部は、Epic Fight の種類に読み替えている。
 - Epic Fight は、はしご中などに持ち武器の骨を Chest に移す(`isChestAlreadyOccupied`)。そのときは持っている武器も納刀表示にする。
 - 新しいメッシュ武器は `MeshWeaponIdleRenderer.TUNING_KEYS` に加え、`SheathAllowlist` の一覧と合わせる。
@@ -95,7 +103,10 @@ Minecraft 1.20.1 / Forge の Epic Fight(20.14.17)アドオン。持っていな�
 - `getCorrectionMatrix` は共有の参照を返す。必ず `new OpenMatrix4f(...)` で複製する。
 - 抜刀術の入力は `EpicFightKeyMappings.ATTACK` を見る(バニラの `keyAttack` は戦闘モードで反応しない)。
 
-## 未確認の項目(2026-12-11 時点、1.3.1 の開発中)
+## 未確認の項目(2026-12-25 時点、1.4)
+
+- Fantasy Weapons の表示全般(利用者が試して調整した所はある。Claude は見ていない)。特に、曲剣と刺剣の `ty` -0.2、後から足した鞘、左手の右腰、脇差の左右、2本目の刀の左右反転。
+- 鞘を作っていない形の特殊な剣(風の崇拝者の剣、霧の守り人の短剣、幻影の針、火山の炎、レディ・マリアの刃)は、頼まれたら作る。
 
 - 持っている間の Reforge の鞘が、設定と調整値に従うか。
 - 長剣を腰へ移した位置(座標の取り違えを直した後)。
