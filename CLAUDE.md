@@ -40,6 +40,7 @@ Minecraft 1.20.1 / Forge の Epic Fight(20.14.17)アドオン。持っていな�
 | `HeldWeaponSmoke` | WoM の Evil Tachi を別の場所に描くとき、手元の煙を消す |
 | `FantasyWeapons` | Fantasy Weapons の武器の分類、腰か背中か、位置の合わせ込み |
 | `MirroredBufferSource` | 左右反転して描くとき、面の向きを直す |
+| `FirstPersonDisplay`、`mixin/FirstPersonRendererMixin` | 一人称での納刀表示のオン/オフ(`firstPersonSheathDisplay`)。処理は走らせて、描画先だけ捨てる(当たり判定の音は残る) |
 
 `tools/*.js` は、同梱の鞘モデル(OBJ)を作るスクリプト。
 `make_wakizashi_sheath.js` と `make_katana_sheath.js` は、Fantasy Weapons の鞘(平らなアイテム、自作の絵)を作る。後者は刀の絵から鞘の形を取る(例: 長牙)。鞘は `Epic_fight_sheathing_master.FANTASY_SHEATHS`(刀の id → 鞘)に登録し、`ownSheathItem` が拾う。
@@ -102,6 +103,7 @@ Minecraft 1.20.1 / Forge の Epic Fight(20.14.17)アドオン。持っていな�
 - `@ModifyArg` 経路では、元の呼び出しも走る。自分で描いたときは、捨てるバッファと極小の `PoseStack` を渡す(compute shader はバッファを無視する)。`MainHandDeferral.pending` は「ハンドラの数 − 1」。
 - `DiscardingBufferSource` は `getBuffer` のたびに新しい consumer を返す(エンチャント品でクラッシュするため)。
 - `getCorrectionMatrix` は共有の参照を返す。必ず `new OpenMatrix4f(...)` で複製する。
+- 体に描く処理を足すときは、渡された `buffer` で描く(一人称で非表示のときは捨てるバッファになる)。`mesh.draw` は compute shader がバッファを無視するので、`FirstPersonDisplay.hidden()` で囲む。
 - 抜刀術の入力は `EpicFightKeyMappings.ATTACK` を見る(バニラの `keyAttack` は戦闘モードで反応しない)。
 
 ## 未確認の項目(2026-12-25 時点、1.4)

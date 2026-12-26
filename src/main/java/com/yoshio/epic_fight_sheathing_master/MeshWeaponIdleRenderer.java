@@ -849,11 +849,13 @@ public final class MeshWeaponIdleRenderer {
             if (accessor == null || !(accessor.get() instanceof SkinnedMesh mesh)) return false;
             postStack.pushPose();
             try {
-                mesh.draw(postStack, buffer, RenderType.entityCutoutNoCull(md.texture()), packedLight,
-                        1.0f, 1.0f, 1.0f, 1.0f, OverlayTexture.NO_OVERLAY, armature, moved);
-                if (md.glow() != null) {
-                    mesh.draw(postStack, buffer, RenderType.entityTranslucentEmissive(md.glow()), packedLight,
-                            1.0f, 1.0f, 1.0f, 0.9f, OverlayTexture.NO_OVERLAY, armature, moved);
+                if (!FirstPersonDisplay.hidden()) {
+                    mesh.draw(postStack, buffer, RenderType.entityCutoutNoCull(md.texture()), packedLight,
+                            1.0f, 1.0f, 1.0f, 1.0f, OverlayTexture.NO_OVERLAY, armature, moved);
+                    if (md.glow() != null) {
+                        mesh.draw(postStack, buffer, RenderType.entityTranslucentEmissive(md.glow()), packedLight,
+                                1.0f, 1.0f, 1.0f, 0.9f, OverlayTexture.NO_OVERLAY, armature, moved);
+                    }
                 }
             } finally {
                 postStack.popPose();
@@ -1129,11 +1131,13 @@ public final class MeshWeaponIdleRenderer {
             try {
                 // NoCull: thin one-sided parts (the broadblade's cord) must show from both sides, like in the
                 // held state (Avalon draws with entityTranslucent, which does not cull either).
-                mesh.draw(postStack, buffer, RenderType.entityCutoutNoCull(drawTexture), packedLight,
-                        1.0f, 1.0f, 1.0f, 1.0f, OverlayTexture.NO_OVERLAY, drawArmature, meshPoses);
-                if (drawGlow != null) {
-                    mesh.draw(postStack, buffer, RenderType.entityTranslucentEmissive(drawGlow), packedLight,
-                            1.0f, 1.0f, 1.0f, 0.9f, OverlayTexture.NO_OVERLAY, drawArmature, meshPoses);
+                if (!FirstPersonDisplay.hidden()) {
+                    mesh.draw(postStack, buffer, RenderType.entityCutoutNoCull(drawTexture), packedLight,
+                            1.0f, 1.0f, 1.0f, 1.0f, OverlayTexture.NO_OVERLAY, drawArmature, meshPoses);
+                    if (drawGlow != null) {
+                        mesh.draw(postStack, buffer, RenderType.entityTranslucentEmissive(drawGlow), packedLight,
+                                1.0f, 1.0f, 1.0f, 0.9f, OverlayTexture.NO_OVERLAY, drawArmature, meshPoses);
+                    }
                 }
             } finally {
                 postStack.popPose();

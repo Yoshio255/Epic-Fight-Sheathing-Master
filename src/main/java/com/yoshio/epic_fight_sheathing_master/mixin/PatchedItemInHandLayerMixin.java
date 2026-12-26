@@ -54,6 +54,8 @@ import com.yoshio.epic_fight_sheathing_master.Epic_fight_sheathing_master;
 import com.yoshio.epic_fight_sheathing_master.MainHandDeferral;
 import com.yoshio.epic_fight_sheathing_master.MeshWeaponIdleRenderer;
 import com.yoshio.epic_fight_sheathing_master.FantasyWeapons;
+import com.yoshio.epic_fight_sheathing_master.DiscardingBufferSource;
+import com.yoshio.epic_fight_sheathing_master.FirstPersonDisplay;
 import com.yoshio.epic_fight_sheathing_master.SheathAllowlist;
 import com.yoshio.epic_fight_sheathing_master.SheathCollisionSystem;
 import com.yoshio.epic_fight_sheathing_master.SheathHitboxProfile;
@@ -818,6 +820,11 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             }
         }
 
+        // First person with the body display turned off: all of it is drawn into nothing (the worn gloves are on the
+        // hands and keep the real buffer).
+        MultiBufferSource handBuffer = buffer;
+        if (FirstPersonDisplay.hidden()) buffer = DiscardingBufferSource.INSTANCE;
+
         net.minecraft.client.renderer.entity.ItemRenderer itemRenderer =
                 Minecraft.getInstance().getItemRenderer();
         int chestId = humanoidArmature.chest.getId();
@@ -830,7 +837,7 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
 
         // Gloves / knuckles (FIST) worn on both hands (config fistGlovesWorn, default off).
         if (Config.fistGlovesWorn) {
-            renderWornGloves(entitypatch, player, postStack, buffer, packedLight, poses, partialTicks);
+            renderWornGloves(entitypatch, player, postStack, handBuffer, packedLight, poses, partialTicks);
         }
 
         // Independent sheath for whatever detached-sheath-category weapon is
@@ -1250,6 +1257,8 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             int packedLight,
             float partialTicks) {
 
+        if (hiddenOnBack(entitypatch, hand)) buffer = DiscardingBufferSource.INSTANCE;
+
         // Moonless: glides from the back to the hand right after it was drawn (moonlessHeld).
         if (isMoonless(stack) && entitypatch.getOriginal() instanceof Player moonlessPlayer
                 && moonlessHeld(stack, entitypatch, moonlessPlayer, poses, buffer, postStack, packedLight)) {
@@ -1607,6 +1616,12 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
         }
     }
 
+    // First person with the body display turned off, and this hand's weapon moved to the back (ladder etc.).
+    private static boolean hiddenOnBack(LivingEntityPatch<?> entitypatch, InteractionHand hand) {
+        return FirstPersonDisplay.hidden() && entitypatch.getArmature() instanceof HumanoidArmature armature
+                && entitypatch.getParentJointOfHand(hand) == armature.chest;
+    }
+
     // True when the held-weapon ladder-climb handling in the two
     // renderItemInHand redirects must NOT run for this item:
     //  - it is not on the body allowlist, or
@@ -1659,6 +1674,8 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
         // A "Reforge the Sword Edge" weapon whose scabbard this mod moves (to the setting's place, with the tunings): drawn here with
         // the Torso pose moved (its renderer takes its poses from the armature, so they cannot be handed over). Counts as drawn by
         // this mod: with the main-hand hook the original call is then silenced, as for the stowed display.
+        // (a mesh renderer of another mod would ignore the discarding buffer: nothing is drawn at all)
+        if (hiddenOnBack(entitypatch, hand)) return;
         if (MeshWeaponIdleRenderer.drawHeldReforge(renderer, stack, entitypatch, hand, buffer, postStack, packedLight, partialTicks)) {
             return;
         }
@@ -1874,6 +1891,8 @@ public abstract class PatchedItemInHandLayerMixin implements com.yoshio.epic_fig
             PoseStack postStack,
             int packedLight,
             float partialTicks) {
+
+        if (hiddenOnBack(entitypatch, hand)) buffer = DiscardingBufferSource.INSTANCE;
 
         // Same bypass as the main-hand redirect (see bypassClimbHandling).
         if (bypassClimbHandling(renderer, stack)) {

@@ -151,6 +151,16 @@ public class EfsmConfigScreen extends Screen {
                 .size(200, 20)
                 .build();
         this.rowList.add(new Row(List.of(soundButton)));
+
+        Button firstPersonButton = Button.builder(firstPersonLabel(Config.firstPersonSheathDisplay), button -> {
+                    boolean newValue = !Config.firstPersonSheathDisplay;
+                    Config.setFirstPersonSheathDisplay(newValue);
+                    button.setMessage(firstPersonLabel(newValue));
+                })
+                .pos(this.width / 2 - 100, 0)
+                .size(200, 20)
+                .build();
+        this.rowList.add(new Row(List.of(firstPersonButton)));
         this.rowList.add(Row.spacer());
 
         // Idle-weapon slots: one small toggle per hotbar slot (1-9 in the UI,
@@ -278,6 +288,11 @@ public class EfsmConfigScreen extends Screen {
     private static Component soundLabel(boolean enabled) {
         return Component.translatable(LANG + "collision_sound",
                 Component.translatable(LANG + (enabled ? "on" : "off")));
+    }
+
+    private static Component firstPersonLabel(boolean shown) {
+        return Component.translatable(LANG + "first_person_display",
+                Component.translatable(LANG + (shown ? "on" : "off")));
     }
 
     private static Component toggleLabel(Component weaponLabel, String verb, boolean atWaist) {

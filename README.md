@@ -48,7 +48,7 @@ Put the jar in your `mods` folder (together with Epic Fight).
 
 ## Settings
 
-Open **Mods → Epic Fight Sheathing Master → Config**. The screen has one tab per mod (Epic Fight, EFN, WoM, ...), each with switches such as *carry at the waist / on the back* per weapon type, and a switch for the collision sound.
+Open **Mods → Epic Fight Sheathing Master → Config**. The screen has one tab per mod (Epic Fight, EFN, WoM, ...), each with switches such as *carry at the waist / on the back* per weapon type, a switch for the collision sound, and one for whether the sheathed weapons are shown in first person.
 
 The slots that are displayed (default: hotbar slot 1 only) are set by `idleSlots` in `config/epic_fight_sheathing_master-common.toml`.
 

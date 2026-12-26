@@ -62,6 +62,11 @@ public class Config {
                             "false = upper-back position, Chest bone (Epic Fight default) (default)")
                    .define("sheatheBowAtWaist", false);
 
+    private static final ForgeConfigSpec.BooleanValue FIRST_PERSON_SHEATH_DISPLAY_ENTRY =
+            BUILDER.comment("Whether the sheathed weapons (and empty sheaths) on the body are visible in first person.",
+                            "false = hidden while looking through your own eyes; third person is not affected")
+                   .define("firstPersonSheathDisplay", true);
+
     private static final ForgeConfigSpec.BooleanValue COLLISION_SOUND_ENABLED_ENTRY =
             BUILDER.comment("Whether to play the clank sound when a sheath touches a block.",
                             "true  = sound on (default)",
@@ -208,6 +213,7 @@ public class Config {
     public static boolean sheatheBowAtWaist = false;
     public static boolean sheatheGreatswordAtWaist = false;
     public static boolean collisionSoundEnabled = true;
+    public static boolean firstPersonSheathDisplay = true;
     public static boolean efnAirTachiAtWaist = true;
     public static boolean efnCoTachiAtWaist = true;
     public static boolean efnSwordOfPioneerAtWaist = true;
@@ -357,6 +363,7 @@ public class Config {
         sheatheBowAtWaist = SHEATHE_BOW_AT_WAIST_ENTRY.get();
         sheatheGreatswordAtWaist = SHEATHE_GREATSWORD_AT_WAIST_ENTRY.get();
         collisionSoundEnabled = COLLISION_SOUND_ENABLED_ENTRY.get();
+        firstPersonSheathDisplay = FIRST_PERSON_SHEATH_DISPLAY_ENTRY.get();
         efnAirTachiAtWaist = EFN_AIR_TACHI_AT_WAIST_ENTRY.get();
         efnCoTachiAtWaist = EFN_CO_TACHI_AT_WAIST_ENTRY.get();
         efnSwordOfPioneerAtWaist = EFN_SWORD_OF_PIONEER_AT_WAIST_ENTRY.get();
@@ -438,6 +445,12 @@ public class Config {
         List<Integer> slots = getIdleSlots();
         IDLE_SLOTS_ENTRY.set(slots);
         IDLE_SLOTS_ENTRY.save();
+    }
+
+    public static void setFirstPersonSheathDisplay(boolean value) {
+        FIRST_PERSON_SHEATH_DISPLAY_ENTRY.set(value);
+        FIRST_PERSON_SHEATH_DISPLAY_ENTRY.save();
+        firstPersonSheathDisplay = value;
     }
 
     public static void setCollisionSoundEnabled(boolean value) {

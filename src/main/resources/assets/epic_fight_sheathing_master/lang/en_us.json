@@ -13,5 +13,6 @@
   "gui.epic_fight_sheathing_master.on": "On",
   "gui.epic_fight_sheathing_master.off": "Off",
   "gui.epic_fight_sheathing_master.collision_sound": "Sheath collision sound: %s",
+  "gui.epic_fight_sheathing_master.first_person_display": "Sheaths in first person: %s",
   "gui.epic_fight_sheathing_master.idle_slots": "Hotbar slots to show on the body when not held (highlighted = on):"
 }

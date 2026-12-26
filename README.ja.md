@@ -48,7 +48,7 @@ jar を `mods` フォルダに入れてください(Epic Fight も一緒に)。
 
 ## 設定
 
-**Mods → Epic Fight Sheathing Master → Config** を開きます。MOD ごと(Epic Fight、EFN、WoM、…)にタブがあり、武器の種類ごとの「腰/背中」の切り替えや、当たり判定の音の切り替えがあります。
+**Mods → Epic Fight Sheathing Master → Config** を開きます。MOD ごと(Epic Fight、EFN、WoM、…)にタブがあり、武器の種類ごとの「腰/背中」の切り替えや、当たり判定の音の切り替えがあります。一人称視点で、体に納めた武器や鞘を表示するかどうかも切り替えられます。
 
 表示するスロット(初期値はホットバーの 1 番だけ)は、`config/epic_fight_sheathing_master-common.toml` の `idleSlots` で決めます。
 
